@@ -26,7 +26,12 @@ subtask(TASK_COMPILE_SOLIDITY_GET_SOLC_BUILD, async (args, hre, runSuper) => {
   return runSuper();
 });
 
-const accounts = process.env.DEPLOYER_PRIVATE_KEY ? [process.env.DEPLOYER_PRIVATE_KEY] : [];
+// Only a well-formed 32-byte hex key is used. Anything else (e.g. an address pasted by mistake)
+// is ignored with a warning, so local tests keep working; remote deploys then fail loudly for lack of a signer.
+const rawKey = (process.env.DEPLOYER_PRIVATE_KEY || "").trim();
+const validKey = /^(0x)?[0-9a-fA-F]{64}$/.test(rawKey);
+if (rawKey && !validKey) console.warn("[hardhat.config] DEPLOYER_PRIVATE_KEY is not a 32-byte private key; ignoring it.");
+const accounts = validKey ? [rawKey.startsWith("0x") ? rawKey : `0x${rawKey}`] : [];
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {

@@ -1,20 +1,20 @@
-  * Invalid account: #0 for network: hashkeyMainnet - private key too short, expected 32 bytes
 
-To learn more about Hardhat's configuration, please go to https://v2.hardhat.org/config/
+  CorridorRegistry
+    ✔ registers operators and enforces roles (656ms)
+    ✔ rejects duplicate, zero and unauthorised registrations
+    ✔ only lets the escrow write outcomes and binds the escrow once
 
-HardhatError: HH8: There's one or more errors in your config file:
+  CorridorEscrow
+    ✔ locks, anchors the HSP receipt and releases to the payout operator
+    ✔ refunds the sender after the SLA and keeps the receipt attached
+    ✔ rejects unregistered or deactivated operators
+    ✔ validates amount, hashes and SLA bounds
+    ✔ only relayers anchor receipts, once
+    ✔ locks with an EIP-3009 authorization bound to the transfer terms
 
-  * Invalid account: #0 for network: hashkeyTestnet - private key too short, expected 32 bytes
-  * Invalid account: #0 for network: hashkeyMainnet - private key too short, expected 32 bytes
+  EvidenceAnchor
+    ✔ anchors packs append-only and rejects duplicates and strangers
 
-To learn more about Hardhat's configuration, please go to https://v2.hardhat.org/config/
-    at validateConfig (/home/user/HSK/contracts/node_modules/hardhat/src/internal/core/config/config-validation.ts:404:9)
-    at loadConfigAndTasks (/home/user/HSK/contracts/node_modules/hardhat/src/internal/core/config/config-loading.ts:121:3)
-    at main (/home/user/HSK/contracts/node_modules/hardhat/src/internal/cli/cli.ts:221:62)
-    at Object.<anonymous> (/home/user/HSK/contracts/node_modules/hardhat/src/internal/cli/cli.ts:482:1)
-    at Module._compile (node:internal/modules/cjs/loader:1781:14)
-    at Object..js (node:internal/modules/cjs/loader:1913:10)
-    at Module.load (node:internal/modules/cjs/loader:1505:32)
-    at Function._load (node:internal/modules/cjs/loader:1309:12)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
-    at Module.require (node:internal/modules/cjs/loader:1527:12)
+
+  10 passing (806ms)
+

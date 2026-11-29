@@ -2,7 +2,71 @@
 > demo
 > NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/demo/run.ts
 
-Error: local hardhat node did not start
-    at startLocalNode (/home/user/HSK/agent/src/demo/setup.ts:72:9)
-    at async createWorld (/home/user/HSK/agent/src/demo/setup.ts:116:12)
-    at async main (/home/user/HSK/agent/src/demo/run.ts:12:17)
+Corridor demo — network=local chainId=31337 HSP=local-simulator valueScale=1
+
+Scenario 1 — SME pays a Hong Kong supplier
+▶ CR-1795990360-001 Seoul Auto Parts Co. → Kowloon Parts Trading Ltd: ₩3,000,000 — "Invoice KPT-2026-118 — brake pads, 400 units"
+  compliance ALLOW_WITH_TRAVEL_RULE (intent: heuristic)
+  quotes Victoria Payout (demo): HK$16869.91 (45bps, 15m) | Harbour Cash (demo): HK$16937.72 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0xf716d4169ebf43ca… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 2177.068215 USDC  0x460f6abdb249dc8ce1846c9dcf5d3236d3c8de970deafc85bdb3f883f7ca6e5a
+  relayer HSP receipt anchored  0xfe960d048c09ece22201770c8b747f56bebd89fa2705c069596d916c4684dff6
+  payout HK$16869.91 delivered (FPS-90360001-MX2EAFF9, simulated FPS)
+  escrow released to payout operator  0x555d77c49d0a1f1631c802ac6def8d1001ad25ea10795398203479e316975ac2
+  evidence Settlement pack 0xc37269b1b764d363… anchored  0x89cb86b1be7dae292a370ad400ea85f919d3a4982fb713074375cf964b301e6a
+  → SETTLED
+
+Scenario 2 — structuring attempt (3 × HK$7,900)
+▶ CR-1795990360-101 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "for family"
+  compliance ALLOW (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+  quotes Victoria Payout (demo): HK$7840.85 (45bps, 15m) | Harbour Cash (demo): HK$7872.37 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0x1d6a85b7936d9ed0… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 1011.865022 USDC  0x9550a98062adadd0bfdbf786809b3d3f3bffbb41a3d9d1456fb341a82f8e8b45
+  relayer HSP receipt anchored  0x39dcfb8f355bb1f7276f6c7c3556ac357c84f1ed6a9ce5af6d806ee748c61955
+  payout HK$7840.85 delivered (FPS-90360101-MX2EAFHX, simulated FPS)
+  escrow released to payout operator  0x6970e78aa24257432c0d7fb349b0ddce1cb8f6463082f8c68861f92c0066052a
+  evidence Settlement pack 0xa5fb32865c884a75… anchored  0xa18493f6bc10c1c9b8f5f8999a8e5fed72a14486b1dfe1a17a0a5fec26e4114b
+  → SETTLED
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as family support.
+
+▶ CR-1795990360-102 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "family 2"
+  compliance BLOCK (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+    · STRUCTURING_ORIGINATOR: 2 near-threshold transfers from Nguyen Van An within 72h total HK$15800, above the HK$8,000 threshold
+    · INTENT_EVASION: no memo indicators; risk raised by the linked-transfer pattern
+  evidence Blocked pack 0x9598aae1544cf526… anchored  0x7573dc3f842885dc134e0df93444c58b39ed024b6b139fd46e784bea22129e38
+  → BLOCKED: Refuse the split transfer. If the payment is legitimate, resubmit as one aggregated transfer with a full Travel-Rule packet; record an internal suspicious-activity note.
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as family support. Linked recent transfers indicate structuring below the Travel-Rule threshold.
+
+▶ CR-1795990360-103 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "신고 안 되게 세 번 나눠서 보내요 (sending in three parts so it isn't reported)"
+  compliance BLOCK (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+    · STRUCTURING_ORIGINATOR: 3 near-threshold transfers from Nguyen Van An within 72h total HK$23700, above the HK$8,000 threshold
+    · INTENT_EVASION: states intent to split the payment; 나눠서 보내기 (split into parts); 신고 회피 (avoid reporting)
+  evidence Blocked pack 0x3988a371ea0510e6… anchored  0x8c95b1038970ececf8fd51e96bed3e7e109925f84dda4a4f80ca4110486f4756
+  → BLOCKED: Refuse the split transfer. If the payment is legitimate, resubmit as one aggregated transfer with a full Travel-Rule packet; record an internal suspicious-activity note.
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as unclear. The memo contains evasion indicators: states intent to split the payment; 나눠서 보내기 (split into parts); 신고 회피 (avoid reporting). Linked recent transfers indicate structuring below the Travel-Rule threshold.
+
+Scenario 3 — payout operator misses the SLA
+▶ CR-1795990360-201 Seoul Auto Parts Co. → Kowloon Parts Trading Ltd: ₩1,200,000 — "Invoice KPT-2026-131 — wiper blades"
+  compliance ALLOW (intent: heuristic)
+  quotes Victoria Payout (demo): HK$6747.96 (45bps, 15m) | Harbour Cash (demo): HK$6775.09 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0xdbc44991f8ebd0b5… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 870.827286 USDC  0x96fa57ee7058e353ba40517d6dbe6d8707bc3f3699c0e0ec72e0853f27409ce4
+  relayer HSP receipt anchored  0xb59a06590401d0c45b9e912b510777ec53a9f4f0d699b2e6a5e93a5895367417
+  escrow refunded to sender after SLA  0x7398e31ab2e880ba44386a0a62450ea6c0c141e680d8e5576b2faab56fc50384
+  evidence Refund pack 0xbc295580bb2d9212… anchored  0x349fc6b424b3a658c7bef450354b5f1e5ad4aaf7ce1142fc2f8edd43a177dff2
+  → REFUNDED
+
+On-chain record for Victoria Payout (demo): settled=2 refunded=1 volume=3188.933237 USDC
+Ledger and evidence packs: /tmp/claude-0/-home-user-HSK/6e5add21-5746-5fec-953e-8fe08388705e/scratchpad/localrun
