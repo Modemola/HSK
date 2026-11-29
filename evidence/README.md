@@ -12,4 +12,3 @@ Phase reports, logs and screenshots. Nothing here is hand-written output: logs a
 
 Logs: [contracts-tests.log](contracts-tests.log) · [agent-tests.log](agent-tests.log) · [local-demo.log](local-demo.log) · [testnet-demo.log](testnet-demo.log) · [testnet-verify.log](testnet-verify.log)
 
-Note (29 Nov): `*.log` was gitignored until this commit, so `contracts-tests.log`, `agent-tests.log` and `local-demo.log` were never committed. Re-generate them with the commands in the phase reports. The testnet logs are committed.

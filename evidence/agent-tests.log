@@ -1,0 +1,13 @@
+ok 1 - HSP verifier ACCEPTs a compliant payment with KYC + sanctions attestations
+ok 2 - HSP verifier returns POLICY when the payee lacks a sanctions attestation
+ok 3 - HSP verifier returns PERMANENT for a receipt from an unpinned adapter and a tampered amount
+ok 4 - HSP verifier (POLICY) ignores attestations from untrusted issuers
+ok 5 - compliance allows an ordinary below-threshold transfer
+ok 6 - compliance requires the Travel Rule above HK$8,000
+ok 7 - compliance blocks structuring: three HK$7,900 transfers within 72h
+ok 8 - compliance blocks smurfing: several senders paying one beneficiary
+ok 9 - compliance blocks a sanctions name match and holds incomplete Travel-Rule data
+ok 10 - intent heuristic reads Korean evasion phrasing
+ok 11 - canonical hashing is independent of key order
+# pass 11
+# fail 0

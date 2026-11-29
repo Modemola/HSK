@@ -1,0 +1,8 @@
+
+> demo
+> NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/demo/run.ts
+
+Error: local hardhat node did not start
+    at startLocalNode (/home/user/HSK/agent/src/demo/setup.ts:72:9)
+    at async createWorld (/home/user/HSK/agent/src/demo/setup.ts:116:12)
+    at async main (/home/user/HSK/agent/src/demo/run.ts:12:17)
