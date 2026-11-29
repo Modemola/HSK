@@ -8,9 +8,9 @@
 
 **Built for** HSK Chain Horizon Hackathon · Seoul · **Track** Agent Payments & A2A Settlement · **Team** @Modemola · **License** MIT
 
-**Live proof page:** [`docs/proof/index.html`](docs/proof/index.html) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain testnet (133) now; mainnet (177) on demo-team selection
+**Live proof page:** [open in browser](https://htmlpreview.github.io/?https://github.com/modemola/hsk/blob/dev/elegant-faraday-hmy2di/docs/proof/index.html) ([source](docs/proof/index.html)) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain testnet (133) now; mainnet (177) on demo-team selection
 
-**Fastest way to judge this:** open [`docs/proof/index.html`](docs/proof/index.html) and press **Re-verify against HSK Chain**. No wallet, no server. Or run `cd agent && npm install && npm run demo` (no keys needed).
+**Fastest way to judge this:** [open the proof page](https://htmlpreview.github.io/?https://github.com/modemola/hsk/blob/dev/elegant-faraday-hmy2di/docs/proof/index.html) and press **Re-verify against HSK Chain**: your browser re-hashes the evidence pack and reads it from HSK testnet. No wallet, no server. Or run `cd agent && npm install && npm run demo` (no keys needed).
 
 ---
 

@@ -33,7 +33,9 @@ const inject =
 const marker = "<script>\n// Data access";
 const template = fs.readFileSync(path.join(here, "index.html"), "utf8");
 if (!template.includes(marker)) throw new Error("snapshot marker not found in index.html");
-const html = template.replace(marker, () => `${inject}${marker}`);
+const html = template
+  .replace(marker, () => `${inject}${marker}`)
+  .replace("<title>Corridor Console</title>", "<title>Corridor Proof</title>");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
 console.log(`wrote ${out} (${(html.length / 1024).toFixed(0)} KB, ${events.length} events, ${Object.keys(packs).length} packs, network=${meta.network})`);

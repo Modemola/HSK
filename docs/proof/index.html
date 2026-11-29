@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Corridor Console</title>
+<title>Corridor Proof</title>
 <style>
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --ink: #14181f; --muted: #5b6573; --line: #e3e7ed;
@@ -11,9 +11,11 @@
     --warn: #9a6700; --warn-bg: #fff4d6; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0e1116; --panel: #161b22; --ink: #e6edf3; --muted: #8b96a5; --line: #262d36;
-      --accent: #6ea8ff; --ok: #4ac26b; --ok-bg: #10301c; --bad: #ff7b72; --bad-bg: #3a1414; --warn: #e3b341; --warn-bg: #33270b; }
+    :root:not([data-theme="light"]) { --bg: #0e1116; --panel: #161b22; --ink: #e6edf3; --muted: #8b96a5; --line: #262d36;
+      --accent: #6ea8ff; --ok: #4ac26b; --ok-bg: #10301c; --bad: #ff7b72; --bad-bg: #3a1414; --warn: #e3b341; --warn-bg: #33270b; color-scheme: dark; }
   }
+  :root[data-theme="dark"] { --bg: #0e1116; --panel: #161b22; --ink: #e6edf3; --muted: #8b96a5; --line: #262d36;
+      --accent: #6ea8ff; --ok: #4ac26b; --ok-bg: #10301c; --bad: #ff7b72; --bad-bg: #3a1414; --warn: #e3b341; --warn-bg: #33270b; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -156,7 +158,7 @@ function describe(e) {
     case "quote.selected": return `Selected <b>${esc(e.payoutName)}</b>`;
     case "hsp.paid": return `HSP compliant payment <span class="mono">${e.paymentId.slice(0, 14)}…</span> (${esc(e.backend)})`;
     case "hsp.verified": return `${esc(e.by)} verifier: <b style="color:${e.outcome === "ACCEPT" ? "var(--ok)" : "var(--bad)"}">${esc(e.outcome)}</b>`;
-    case "escrow.locked": return `Escrow locked ${Number(e.amount) / 1e6} USDC · ${txLink(e.txHash)}`;
+    case "escrow.locked": return `Escrow locked ${Number(e.amount) / 1e6} ${meta && meta.stablecoinIsTestToken ? "tUSDC (test token)" : "USDC.e"} · ${txLink(e.txHash)}`;
     case "receipt.anchored": return `Relayer anchored HSP receipt hash · ${txLink(e.txHash)}`;
     case "payout.delivered": return `HK$${e.amountHkd.toLocaleString()} paid out (${esc(e.bankRef)}, simulated)`;
     case "escrow.released": return `Escrow released to payout operator · ${txLink(e.txHash)}`;
@@ -243,7 +245,8 @@ async function renderDetail() {
       const v = await api.verify(last.packHash);
       $("#verifyOut").innerHTML = `<div class="verify">
         <div>${v.hashMatches ? "✅" : "❌"} keccak256(pack) recomputed: <span class="mono">${esc(v.recomputed)}</span></div>
-        <div>${v.anchored ? "✅ anchored on chain" : v.anchored === false ? "❌ not anchored" : "⚠️ not checked on chain: " + esc(v.error)} · <span class="mono">EvidenceAnchor ${meta.deployment.evidenceAnchor.slice(0, 10)}…</span></div></div>`;
+        <div>${v.anchored ? "✅ anchored on chain" : v.anchored === false ? "❌ not anchored" : "⚠️ not checked on chain here: " + esc(v.error)} · <span class="mono">EvidenceAnchor ${meta.deployment.evidenceAnchor.slice(0, 10)}…</span></div>
+        ${v.anchored !== true && meta.explorer ? `<div>Check it yourself: the anchoring transaction ${txLink(last.txHash)} on the explorer logs <span class="mono">EvidenceAnchored(…, ${last.packHash.slice(0, 10)}…)</span>.</div>` : ""}</div>`;
     };
     $("#rawBtn").onclick = () => { const r = $("#raw"); r.hidden = !r.hidden; r.textContent = JSON.stringify(pack, null, 2); };
   }
