@@ -4,17 +4,31 @@
 
 Corridor lets licensed remitters' AI agents settle Korea→Hong Kong stablecoin transfers through HSP's compliant payments, so every transfer carries verified KYC and sanctions attestations, a Travel-Rule packet and an FX-report record from the moment it settles.
 
-## 3-minute demo
+## Idea filter (playbook): 11 / 12
 
-| Time | Say | Show |
+| Question | Score | Why |
 |---|---|---|
-| 0:00–0:20 | "Korea's new rules for cross-border virtual-asset transfers start this month. Most illegal crypto FX runs on stablecoins. HashKey and Kbank have announced a compliant KR↔HK corridor. This is the settlement layer for it, running on HSK Chain." | Title slide, three facts |
-| 0:20–0:50 | "A Seoul parts importer pays a Kowloon supplier ₩3M. Our Sender Agent gets quotes from licensed payout operators." | Console: case 001, payout auction |
-| 0:50–1:25 | "The cheapest quote is Harbour Cash, but HSP's issuer won't attest it as sanctions-screened, so the agent drops it before any money moves. Victoria's own verifier ACCEPTs: KYC, sanctions and settlement all satisfied." | Auction table (rejected badge), HSP verification block |
-| 1:25–1:55 | "Value is locked in escrow on HSK Chain mainnet. The escrow can't release until the HSP receipt is anchored and the payout operator confirms HKD delivery." | Blockscout links: lock → receipt anchored → released |
-| 1:55–2:25 | "Now a worker sends HK$7,900 three times, just under Hong Kong's HK$8,000 Travel-Rule line. The first is fine. The second links to the first and is blocked. The third memo says '신고 안 되게 나눠서', 'split it so it isn't reported', and the agent catches the intent, refuses, and tells the operator to resubmit as one transfer with full Travel-Rule data." | Cases 102/103, findings, analyst narrative |
-| 2:25–2:50 | "Every decision, including refusals and refunds, is an evidence pack whose hash is on chain. An auditor clicks once and re-verifies it. When a payout operator misses its SLA, the escrow refunds the sender and the compliance proofs stay attached." | Re-verify button ✅✅, refund case |
-| 2:50–3:00 | "Real: contracts on mainnet, HSP compliant flow, compliance engine. Simulated: the bank legs. We want to pilot with an operator in the Kbank corridor." | Real-vs-simulated table |
+| Stops working without the sponsor's tech? | 2 | HSP mandates, attestations, verifier and receipt gate the escrow on HSK Chain |
+| Would a real business pay? | 2 | Licensed KR remitters; the HashKey × Kbank × BPMG KR↔HK PoC |
+| Real on-chain proof? | 1 → 2 | Local now; 2 once the mainnet run is recorded |
+| Matches the brief's words? | 2 | "terms → Payment Mandate → signature → HSP verifies → on-chain payment" |
+| One-sentence clear? | 2 | "Licensed remitters' agents settle KR→HK stablecoin transfers with compliance proofs on chain" |
+| Core flow in 60% of the time? | 2 | Done by day 6 of 14 |
+
+## Demo video (≤ 5 min, playbook timing)
+
+| Time | On screen | Say |
+|---|---|---|
+| 0:00–0:25 | Console home | "Corridor: AI agents for licensed remitters that settle Korea→Hong Kong stablecoin transfers through HSP on HSK Chain, with compliance proofs attached." |
+| 0:25–0:50 | Problem slide | "Korea's new cross-border VA transfer rules start this month. Hong Kong's Travel Rule starts at HK$8,000. Most illegal crypto FX runs on stablecoins split under the threshold. HashKey and Kbank have announced a KR↔HK corridor; this is the settlement layer it needs." |
+| 0:50–2:00 | Case 001, live, no cuts | "A Seoul parts importer pays a Kowloon supplier ₩3M. Compliance: Travel Rule required, packet built. Two payout operators quote; the cheapest, Harbour Cash, can't get an HSP sanctions attestation, so it's dropped before money moves. HSP compliant payment: the mandate requires KYC and sanctions. Victoria's own verifier: ACCEPT. Escrow locks USDC.e on HSK Chain, the relayer anchors the HSP receipt, HKD is paid out, the escrow releases." |
+| 2:00–2:40 | Blockscout, new tab | "This is a real transaction, you can open it yourself: the lock on CorridorEscrow, then the release to the payout operator. Status, amount, recipient." |
+| 2:40–3:30 | Cases 101–103, then 201 | "The attack: HK$7,900 three times. The first passes. The second is linked and blocked. The third memo says '신고 안 되게 나눠서', 'split it so it isn't reported', and the agent refuses and tells the operator to resubmit as one transfer with full Travel-Rule data. Then a payout operator misses its SLA: the escrow refunds the sender, and the HSP receipt stays on the record." |
+| 3:30–4:20 | Re-verify button, evidence/, test logs | "Every decision, refusals included, is an evidence pack whose hash is on chain. One click: the browser re-hashes the pack and reads EvidenceAnchor. 21 tests, phase reports, and feedback for HashKey verified on mainnet." |
+| 4:20–4:50 | Known limits slide | "Honest limits: HSP runs on the sandbox, linked to mainnet by a relayer we disclose; the bank legs are simulated. Next: a pilot with a licensed operator in the KR↔HK corridor." |
+| 4:50–5:00 | Logo + links | "Corridor. Compliant agent settlement on HSK Chain. @HSKChain #HSKChainHorizon" |
+
+Recording: clean browser profile, 125% zoom, wallets pre-funded, run the demo once before recording, keep a backup take.
 
 ## Likely judge questions
 
@@ -33,7 +47,12 @@ Corridor lets licensed remitters' AI agents settle Korea→Hong Kong stablecoin 
 5. Are HKDAP or RDUSD available on HSK Chain for teams?
 6. What are the rubric weights and the official-product bonus rules?
 
-## Submission checklist (deadline 3 Dec 2026 13:00 KST)
+## Submission checklist
+
+See [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md).
+
+<!-- superseded checklist kept below for history -->
+## Old checklist
 
 - [ ] Contracts deployed and verified on HSK mainnet; addresses in README
 - [ ] One full mainnet demo run recorded (Blockscout links visible)

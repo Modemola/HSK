@@ -1,117 +1,96 @@
 # Corridor
 
-**Compliant agent-to-agent settlement for Korea → Hong Kong transfers, on HSK Chain with HSP.**
+### AI agents that settle Korea→Hong Kong stablecoin transfers for licensed remitters, with HSP compliance proofs on HSK Chain
 
-Corridor gives licensed remittance operators AI agents that settle cross-border stablecoin transfers through the HashKey Settlement Protocol's *compliant* payment profile. Every transfer carries verified KYC and sanctions attestations, a Travel-Rule packet and a modelled Korean FX-report record. A Compliance Agent refuses transfers that were split to stay under reporting thresholds, and every decision is anchored on HSK Chain so an auditor can check it later.
+> Corridor lets licensed money-transfer companies send stablecoin payments from Korea to Hong Kong. Their AI agents refuse transfers that were split to dodge reporting, prove every payment was sanctions-screened, and leave a receipt any auditor can check on HSK Chain.
 
-> HSK Chain Horizon Hackathon · Seoul. Track 2: Agent Payments & A2A Settlement.
+**Built for** HSK Chain Horizon Hackathon · Seoul · **Track** Agent Payments & A2A Settlement · **Team** @Modemola · **License** MIT
+
+**Live proof page:** [`docs/proof/index.html`](docs/proof/index.html) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain mainnet (177)
+
+**It's not a mock.** Real transaction on HSK Chain mainnet: _pending deployer funding. See [Known limits](#known-limits). Until then, every step runs on a local EVM chain from one command._
+
+**Fastest way to judge this:** open [`docs/proof/index.html`](docs/proof/index.html) and press **Re-verify against HSK Chain**. No wallet, no server. Or run `cd agent && npm install && npm run demo` (no keys needed).
 
 ---
 
-## Why
+## The problem
+Korea's amended FX Transactions Act brings cross-border virtual-asset transfers under registration and reporting from December 2026, and Hong Kong applies the Travel Rule to transfers of HK$8,000 or more. Stablecoins settle in seconds, but the compliance evidence (who was screened, by whom, and whether a transfer was split to stay under the threshold) is assembled separately, after the fact. That gap is how illegal crypto FX ("hwanchigi") works, and it's why licensed remitters can't use stablecoin rails with confidence.
 
-- Korea's amended FX Transactions Act brings cross-border virtual-asset transfers under registration and reporting from December 2026. Illegal crypto FX ("hwanchigi") is the main enforcement target, and stablecoins are the usual tool.
-- Hong Kong applies the Travel Rule to virtual-asset transfers of HK$8,000 or more.
-- HashKey, Kbank and BPMG have announced a KR↔HK stablecoin payments PoC with KYC/AML requirements.
-- Operators need settlement that is fast and also produces compliance evidence at the moment of settlement. Agents are needed because a rule table can't link split transfers, read a Korean memo that says "split it so it isn't reported", run a payout auction and refuse a cheaper but unscreened counterparty, all for every transfer.
+## What Corridor does
+Each licensed operator runs an agent. The sending operator's agent checks every transfer for structuring and sanctions risk, runs a quote auction among Hong Kong payout operators, and pays the winner through **HSP's compliant payment profile**, which requires KYC and sanctions attestations. The payout operator's agent verifies the payment itself. Value moves through an escrow on HSK Chain that releases only after the HSP receipt is anchored and the payout is confirmed, and refunds automatically if the payout misses its deadline. Every decision, including refusals, leaves an evidence pack whose hash is on chain.
 
 ## How it works
+1. **Compliance Agent:** sanctions screening; structuring across one sender's linked transfers and smurfing across many senders; Travel-Rule threshold; Claude reads the memo for evasion intent (Korean or English). Deterministic rules decide ALLOW / HOLD / BLOCK.
+2. **Quote auction:** Payout Agents registered in `CorridorRegistry` quote HKD for the USDC.e amount.
+3. **HSP pre-flight:** any payee the HSP issuer won't attest `attests:sanctions` is excluded before money moves, even the cheapest.
+4. **HSP compliant payment:** the mandate requires `attests:kyc` + `attests:sanctions` and is bound to the quote hash. The payout operator runs the HSP verifier as relying party: `ACCEPT` / `POLICY` / `PERMANENT`.
+5. **Settles on HSK Chain:** `CorridorEscrow` locks USDC.e keyed to the HSP payment id. The relayer anchors the ACCEPTed receipt hash, the payout operator confirms HKD delivery, and the escrow releases. If the SLA lapses, anyone can trigger a refund to the sender, and the receipt stays attached.
+6. **Evidence:** `EvidenceAnchor` stores keccak256 of each pack: compliance findings and narrative, auction, HSP mandate, receipt and attestation digests, an IVMS101-style Travel-Rule packet and a modelled BOK FX-report record.
 
-```
-Customer ──► Sender Agent (licensed KR operator)
-               │ 1. Compliance Agent: sanctions screen, structuring/smurfing across linked
-               │    transfers, Travel-Rule threshold, memo intent (Claude) → ALLOW / HOLD / BLOCK
-               │ 2. Quote auction among Payout Agents listed in CorridorRegistry
-               │ 3. HSP pre-flight: drop any payee the issuer won't attest `attests:sanctions`
-               │ 4. HSP compliant payment (mandate requires kyc + sanctions) bound to the quote hash
-               ▼
-         Payout Agent (licensed HK operator)
-               │ 5. Runs the HSP verifier itself as relying party → ACCEPT / REJECT
-               ▼
-         HSK Chain
-           CorridorEscrow   6. lock USDC.e (mandateHash = HSP paymentId, quoteHash)
-                            7. relayer anchors the ACCEPTed HSP receipt hash  ← required to release
-                            8. payout operator pays HKD and calls confirmPayout → funds released
-                               or the SLA lapses → anyone can refund; receipt stays attached
-           EvidenceAnchor   9. keccak256(evidence pack) for every settlement, refund and block
-           CorridorRegistry    licensed operators + on-chain settled/refunded track record
-```
+## Why HSP and HSK Chain are essential
+The brief asks for agents where "Payment Agent takes receiving agent's terms → creates Payment Mandate → wallet signature → HSP Gateway verifies and executes on-chain payment." Corridor is that loop with a regulated counterparty on each side:
+- the receiving agent's **terms** are its signed quote;
+- the **Payment Mandate** is HSP's, with compliance capabilities required in it;
+- the **verification** is HSP's subset rule, run independently by the receiving agent;
+- **execution** settles in USDC.e on HSK Chain.
 
-The evidence pack (canonical JSON) contains the compliance findings and narrative, the payout auction, the HSP mandate, receipt and attestation digests, the verifier decision, escrow transactions, an IVMS101-style Travel-Rule packet and a modelled BOK FX-report record. The console re-hashes a pack and checks it against `EvidenceAnchor`.
+Remove HSP and the attestations, the verifier decision and the receipt that unlocks the escrow are gone. Remove HSK Chain and there's no escrow, operator registry or evidence anchor.
 
-## What is real and what is simulated
+## Live deployments
+| Contract | Address |
+| --- | --- |
+| CorridorRegistry | _pending mainnet deploy_ |
+| CorridorEscrow | _pending mainnet deploy_ |
+| EvidenceAnchor | _pending mainnet deploy_ |
+| USDC.e (settlement asset, HashKey) | [`0x054ed458…8D0a`](https://hsk.blockscout.com/address/0x054ed45810DbBAb8B27668922D110669c9D88D0a) |
 
-| Layer | Status |
-|---|---|
-| `CorridorRegistry`, `CorridorEscrow`, `EvidenceAnchor` | Real Solidity, tested. Deploys to HSK Chain mainnet (177) with USDC.e `0x054e…8D0a`. The demo locks a stated fraction of the value (`CORRIDOR_VALUE_SCALE`) |
-| HSP compliant payment, attestations, verifier | Uses the organisers' HSP Coordinator via `@hsp/sdk` when credentials are set (`agent/src/hsp/coordinator.ts`). Without them, a **local protocol simulator** with the same mandate/receipt/attestation model and subset rule. The console labels which one ran |
-| Testnet HSP ↔ mainnet escrow link | The HSP sandbox is testnet-only, so a relayer we run anchors the ACCEPTed receipt hash on mainnet. **The relayer is trusted** |
-| Compliance rules | Real code. The sanctions watch-list is a demo list; production screening comes from the HSP issuer attestation and the operator's provider |
-| Memo intent and analyst narrative | Claude (`claude-opus-5-5`, structured output) when `ANTHROPIC_API_KEY` is set, otherwise a keyword heuristic. Advisory only: the deterministic rules decide |
-| KRW collection, HKD payout (FPS), FX rates, operator licences | Simulated |
-| Travel-Rule packet, KR FX-report record | Modelled. The official VA-transfer report schema is not public yet |
+Operator wallets (derived from the deployer key, see `contracts/scripts/wallets.js`): sender [`0xE6fB…6957`](https://hsk.blockscout.com/address/0xE6fB0784BA1515807fe72CEad1C711a3d9ca6957), payout A [`0xd7A4…aC1B`](https://hsk.blockscout.com/address/0xd7A4e1088B237706dE5088fdc5F1024A38E5aC1B), payout B [`0xE6a8…9520`](https://hsk.blockscout.com/address/0xE6a80d670823DBb82a4d4891Ec59b1ACA7F19520).
 
-## Quick start (local, no credentials)
-
+## Run it yourself
 ```bash
-cd contracts && npm install && npm test        # 10 contract tests
-cd ../agent && npm install && npm test         # 11 agent tests
-npm run demo                                   # starts a local chain, runs the 3 cases
-npm run console                                # http://localhost:4177
+# no keys, no wallet: local chain + HSP local simulator
+cd contracts && npm install && npx hardhat test        # 10 tests
+cd ../agent && npm install && npm test                  # 11 tests
+npm run demo                                            # 3 cases end to end
+npm run console                                         # http://localhost:4177
+npm run snapshot                                        # rebuild docs/proof/index.html
 ```
 
-To keep the chain running for the console's on-chain re-verification, start `npx hardhat node` in `contracts/` first; the demo reuses it.
-
-## Deploy to HSK Chain mainnet
-
-1. Create five fresh wallets (deployer/relayer, sender, payout A, payout B). Fund each with a little HSK for gas, and the sender with ~5 USDC.e.
-2. Copy `.env.example` to `.env`, fill in the keys, then `set -a; source .env; set +a`.
-3. Deploy and register the operators:
-
+On HSK mainnet, with `DEPLOYER_PRIVATE_KEY` set and the deployer funded:
 ```bash
 cd contracts
-SENDER_OPERATOR=<sender address> PAYOUT_OPERATORS=<payoutA>,<payoutB> \
-  npx hardhat run scripts/deploy.js --network hashkeyMainnet
-npx hardhat verify --network hashkeyMainnet <address> <constructor args…>   # Blockscout
+npx hardhat run scripts/status.js --network hashkeyMainnet   # balances
+npx hardhat run scripts/deploy.js --network hashkeyMainnet   # deploy + register operators
+npx hardhat run scripts/fund.js   --network hashkeyMainnet   # gas + USDC.e to operators
+cd ../agent && CORRIDOR_NETWORK=mainnet CORRIDOR_SLA_SECONDS=90 npm run demo && npm run snapshot
 ```
 
-4. Run the demo against mainnet and open the console. Transaction links go to `hsk.blockscout.com`:
+With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HSP_COORDINATOR_URL`, `HSP_API_KEY`, `HSP_ISSUER_URL`, `HSP_PRIVATE_KEY`, `HSP_ADAPTER_ADDRESS` and `HSP_TRUSTED_ISSUERS` (see `.env.example`). The agent switches from the simulator automatically.
 
-```bash
-cd ../agent && CORRIDOR_NETWORK=mainnet npm run demo
-npm run console
-```
+## Known limits
+- **No mainnet transaction yet.** Contracts are tested and the deploy, fund and status scripts are ready. The deployer wallet `0x3ACB…d185` holds 0 HSK.
+- **HSP runs on the local protocol simulator** until the organisers share the SDK and sandbox. The simulator follows the official guide's wire objects, subset rule and outcome classes, and is labelled `local-simulator` everywhere. `agent/src/hsp/coordinator.ts` targets the real SDK, but its field mapping is UNVERIFIED until the SDK is available.
+- **HSP is documented on testnet only**, so mainnet escrow and testnet HSP are linked by a **trusted relayer** that anchors the ACCEPTed receipt hash.
+- **Simulated:** KRW collection, HKD payout (FPS), FX rates, operator licences. **Modelled:** the Travel-Rule packet (IVMS101-style) and the Korean FX-report record (the official schema isn't public).
+- **Demo sanctions watch-list.** Production screening comes from the HSP issuer and the operator's provider.
+- **Memo analysis uses a keyword heuristic** unless `ANTHROPIC_API_KEY` is set. The console shows which ran for each case.
+- Not audited.
 
-## Using the real HSP Coordinator
+## Evidence
+[`evidence/`](evidence/): phase reports, test logs (10/10 contracts, 11/11 agent), the full local demo log and console screenshots.
 
-Once the organisers share the SDK repository and sandbox details:
-
-```bash
-npm install /path/to/hsp/packages/sdk /path/to/hsp/packages/core
-export HSP_COORDINATOR_URL=… HSP_API_KEY=… HSP_ISSUER_URL=… HSP_PRIVATE_KEY=… HSP_ADAPTER_ADDRESS=… HSP_TRUSTED_ISSUERS=…
-```
-
-`createWorld()` switches to the Coordinator automatically. The field mapping in `coordinator.ts` follows the HashFans HSP guide and must be checked against the SDK source.
+## Feedback for HashKey
+See [feedback.md](feedback.md): 10 findings ranked by severity, verified against mainnet and the HSP docs source.
 
 ## Repository
-
-```
-contracts/   Hardhat (solcjs) — CorridorRegistry, CorridorEscrow (EIP-3009 + approve), EvidenceAnchor, tests, deploy
-agent/src/
-  hsp/         HSP types, relying-party verifier, local simulator, @hsp/sdk adapter
-  compliance/  rules (structuring, smurfing, Travel Rule, screening), Claude intent analysis, Compliance Agent
-  agents/      Sender Agent, Payout Agent, ledger
-  evidence/    evidence pack, Travel-Rule packet, FX-report record
-  chain/       viem bindings, ABIs
-  demo/        world setup + the three demo cases
-  console/     auditor console (node:http + one HTML page)
-docs/          pitch and demo script
-reports/       idea research behind the project
-```
-
-## Security notes
-
-- Escrow transfer ids hash every term and double as the EIP-3009 nonce, so a relayer can't redirect a signed authorization to different terms.
-- Release requires both the anchored HSP receipt hash and the payout operator's own call before the deadline. After the deadline only a refund to the sender is possible.
-- Only registered, active operators can lock or receive funds. The registry owner can deactivate an operator.
-- Not audited. Hackathon code; use demo-sized amounts.
+| Path | What |
+| --- | --- |
+| `contracts/` | Solidity + Hardhat: registry, escrow (approve + EIP-3009), evidence anchor, tests, deploy/fund/status scripts |
+| `agent/src/hsp/` | HSP types, relying-party verifier, local simulator, `@hsp/sdk` adapter |
+| `agent/src/compliance/` | rules, Claude intent analysis, Compliance Agent |
+| `agent/src/agents/` | Sender Agent, Payout Agent, ledger |
+| `agent/src/evidence/` | evidence pack, Travel-Rule packet, FX-report record |
+| `agent/src/console/` | auditor console and static proof-page builder |
+| `hack.md`, `prd.md`, `design.md`, `CLAUDE.md`, `docs/PRD-DELTA.md` | brief, product, design, AI rules, plan changes |
+| `docs/PITCH.md`, `SUBMISSION_CHECKLIST.md`, `docs/build-in-public.md` | demo script, submission, posts |

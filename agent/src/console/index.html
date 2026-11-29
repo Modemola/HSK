@@ -65,6 +65,7 @@
   pre { background: var(--bg); padding: 10px; border-radius: 8px; overflow: auto; max-height: 360px; font-size: 12px; }
   .empty { color: var(--muted); padding: 40px; text-align: center; }
   footer { max-width: 1400px; margin: 0 auto; padding: 0 20px 28px; }
+  .snapnote { max-width: 1400px; margin: 12px auto 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--ink); width: calc(100% - 40px); }
   footer table td:first-child { width: 40%; }
 </style>
 </head>
@@ -92,6 +93,31 @@
   </section>
 </footer>
 <script>
+// Data access: live server (/api/*) or a static snapshot embedded by snapshot.ts.
+const SNAP = window.__CORRIDOR_SNAPSHOT__ || null;
+const RPC = { 177: "https://mainnet.hsk.xyz", 133: "https://testnet.hsk.xyz" };
+const api = {
+  meta: () => SNAP ? Promise.resolve(SNAP.meta) : fetch("/api/meta").then((r) => r.json()),
+  events: () => SNAP ? Promise.resolve(SNAP.events) : fetch("/api/events").then((r) => r.json()),
+  pack: (h) => SNAP ? Promise.resolve(SNAP.packs[h] ? JSON.parse(SNAP.packs[h]) : null) : fetch(`/api/packs/${h}`).then((r) => r.ok ? r.json() : null),
+  async verify(h) {
+    if (!SNAP) return fetch(`/api/verify/${h}`).then((r) => r.json());
+    // In-browser: re-hash the exact stored bytes, then ask EvidenceAnchor.isAnchored over public RPC.
+    const raw = SNAP.packs[h];
+    const recomputed = "0x" + keccak256(raw);
+    const out = { expected: h, recomputed, hashMatches: recomputed === h, anchored: null, error: null };
+    const url = RPC[SNAP.meta.chainId];
+    if (!url) { out.error = "local-chain snapshot: on-chain check is only available for HSK Chain runs"; return out; }
+    try {
+      const data = "0x" + keccak256("isAnchored(bytes32)").slice(0, 8) + recomputed.slice(2);
+      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: SNAP.meta.deployment.evidenceAnchor, data }, "latest"] }) }).then((r) => r.json());
+      if (res.error) throw new Error(res.error.message);
+      out.anchored = BigInt(res.result) === 1n;
+    } catch (e) { out.error = e.message; }
+    return out;
+  },
+};
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 let meta = null, events = [], selected = null, lastCount = -1;
@@ -167,7 +193,7 @@ async function renderDetail() {
   if (!evs.length) return;
   const packs = evs.filter((e) => e.type === "evidence.anchored");
   const last = packs[packs.length - 1];
-  const pack = last ? await fetch(`/api/packs/${last.packHash}`).then((r) => r.ok ? r.json() : null) : null;
+  const pack = last ? await api.pack(last.packHash) : null;
   const c = pack ? pack.compliance : null;
   const [label, cls] = caseStatus(evs);
   const quotes = pack && pack.quotes.length ? `<h3>Payout auction</h3><table><tr><th>Operator</th><th>Payout</th><th>Fee</th><th>ETA</th><th></th></tr>` +
@@ -203,10 +229,10 @@ async function renderDetail() {
   if (last) {
     $("#verifyBtn").onclick = async () => {
       $("#verifyOut").innerHTML = '<div class="verify">Re-hashing pack and reading EvidenceAnchor…</div>';
-      const v = await fetch(`/api/verify/${last.packHash}`).then((r) => r.json());
+      const v = await api.verify(last.packHash);
       $("#verifyOut").innerHTML = `<div class="verify">
         <div>${v.hashMatches ? "✅" : "❌"} keccak256(pack) recomputed: <span class="mono">${esc(v.recomputed)}</span></div>
-        <div>${v.anchored ? "✅ anchored on chain" : v.anchored === false ? "❌ not anchored" : "⚠️ chain unreachable: " + esc(v.error)} · <span class="mono">EvidenceAnchor ${meta.deployment.evidenceAnchor.slice(0, 10)}…</span></div></div>`;
+        <div>${v.anchored ? "✅ anchored on chain" : v.anchored === false ? "❌ not anchored" : "⚠️ not checked on chain: " + esc(v.error)} · <span class="mono">EvidenceAnchor ${meta.deployment.evidenceAnchor.slice(0, 10)}…</span></div></div>`;
     };
     $("#rawBtn").onclick = () => { const r = $("#raw"); r.hidden = !r.hidden; r.textContent = JSON.stringify(pack, null, 2); };
   }
@@ -214,14 +240,22 @@ async function renderDetail() {
 
 async function tick() {
   try {
-    meta = await fetch("/api/meta").then((r) => r.json());
-    events = await fetch("/api/events").then((r) => r.json());
+    meta = await api.meta();
+    events = await api.events();
     renderBadges();
     if (events.length !== lastCount) { lastCount = events.length; renderCases(); await renderDetail(); }
   } catch (e) { /* server restarting */ }
 }
 tick();
-setInterval(tick, 1500);
+if (SNAP) {
+  document.title = "Corridor Proof";
+  const note = document.createElement("div");
+  note.className = "snapnote";
+  note.innerHTML = `Static snapshot of a recorded run (${esc(SNAP.meta.network)}, ${esc(SNAP.meta.startedAt)}). Press <b>Re-verify</b>: your browser re-hashes the evidence pack and queries HSK Chain directly. No wallet, no server.`;
+  document.querySelector("main").before(note);
+} else {
+  setInterval(tick, 1500);
+}
 </script>
 </body>
 </html>

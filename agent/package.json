@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
     "demo": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/demo/run.ts",
-    "console": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/console/server.ts"
+    "console": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/console/server.ts",
+    "snapshot": "tsx src/console/snapshot.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -15,6 +16,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "js-sha3": "^0.9.3",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   }
