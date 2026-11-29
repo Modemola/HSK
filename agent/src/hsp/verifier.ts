@@ -100,6 +100,9 @@ export async function verifyPayment(
   const satisfiedList = [...satisfied].sort();
   const missing = required.filter((c) => !satisfied.has(c));
   for (const m of missing) reasons.push(`missing capability ${m}`);
-  const ok = reasons.length === 0 && missing.length === 0;
-  return { ok, outcomeClass: ok ? "ACCEPT" : "REJECT", required, satisfied: satisfiedList, missing, reasons };
+  const structural = reasons.length > missing.length; // signature, binding or expiry failures
+  const ok = !structural && missing.length === 0;
+  // HSP §10: POLICY = a requirement isn't met (fix mandate/attestations); PERMANENT = structurally invalid.
+  const outcomeClass = ok ? "ACCEPT" : structural ? "PERMANENT" : "POLICY";
+  return { ok, outcomeClass, required, satisfied: satisfiedList, missing, reasons };
 }

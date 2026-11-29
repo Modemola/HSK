@@ -1,0 +1,63 @@
+# Feedback for HashKey Chain / HSP
+
+What we hit while building Corridor (Track 2) between 25 Nov and 3 Dec 2026, ranked by severity. Each item says whether **we verified it** or it was **reported by other teams** (unverified by us), and how to reproduce it.
+
+## High
+
+### 1. HSP SDK and sandbox not available during most of the build window (verified)
+The HSP developer guide says the SDK repo, Coordinator URL, API key and faucet are "shared once the sandbox has been deployed — typically a few days later". As of 29 Nov (documentation commit `64ac108`), §12 still lists `<REPO_URL>`, `<COORDINATOR_URL>`, `<API_KEY>` and `<FAUCET_URL>` as placeholders, with the deadline on 3 Dec.
+- **Impact:** teams can't integrate the official SDK until the final days. Most public Track 2 repos mock HSP instead.
+- **Repro:** `curl https://raw.githubusercontent.com/HashkeyHSK/documentation/main/contents/docs/HSP/index.mdx | sed -n 305,320p`
+- **Suggestion:** publish the sandbox on day 1, or publish `@hsp/core` types and the verifier on npm early so teams can code against real types.
+
+### 2. Prizes require mainnet, but HSP is documented only on testnet (verified)
+The brief requires HSK mainnet deployment to claim prizes. The HSP guide documents only `hashkey-testnet`, and no chain-177 Coordinator or adapter address is published.
+- **Impact:** every Track 2 team has to bridge testnet HSP to mainnet contracts. We did it with a trusted relayer that anchors the ACCEPTed receipt hash, and disclose it.
+- **Suggestion:** publish a mainnet adapter address (even observation-only), or state explicitly that testnet HSP plus mainnet contracts meets the rule.
+
+### 3. Two different products are both called "HSP" (verified)
+The brief links the HashKey Merchant docs: Cart Mandate, HMAC-SHA256 request signing, ES256K merchant JWT, registration via email. HashFans "Building on HSP" describes a different stack: Coordinator, `@hsp/sdk`, EIP-712 payer mandates, attestations, `HSPVerifier`.
+- **Impact:** teams spend time on the wrong surface, and it's unclear which earns the "official products" bonus.
+- **Suggestion:** one paragraph in the brief saying which surface is in scope and how the two relate.
+
+## Medium
+
+### 4. USDC.e EIP-712 domain is undocumented and `eip712Domain()` is missing (verified)
+USDC.e on chain 177 (`0x054ed45810DbBAb8B27668922D110669c9D88D0a`) has `name()` = **"Bridged USDC"** and `version()` = "2". The merchant docs only say "USDC, EIP-3009". ERC-5267 `eip712Domain()` reverts, so wallets and SDKs can't discover the domain.
+- **Impact:** signing EIP-3009 authorizations with the usual `"USD Coin"` domain fails with an invalid signature.
+- **Repro:** `eth_call` to the token with `0x06fdde03` (name) and `0x84b0196e` (eip712Domain, reverts). We checked that `DOMAIN_SEPARATOR()` = `0x78101f50…259d` matches `{name:"Bridged USDC",version:"2",chainId:177}`.
+- **Suggestion:** list the EIP-712 domain for each supported token in the Token Contracts page.
+
+### 5. `eth_getLogs` range limit is undocumented (verified)
+The public mainnet RPC rejects a 10,000-block `eth_getLogs` range with `-32602 "block range too large"`. Other teams report 5,000 works.
+- **Suggestion:** document the limit on the network-info page.
+
+### 6. APRO HSK/USD feed staleness (verified, plus a docs typo reported by others)
+On 29 Nov, `latestRoundData()` on `0x86CE42c1b714149Dc3A7b17169EF67b5F78A224b` returned `updatedAt` **9.8 hours** old. Other teams report the Oracle docs page prints the address with 38 hex characters (a typo) and state a 1-hour heartbeat.
+- **Impact:** trading agents can't use it as an execution price.
+- **Suggestion:** fix the address, and document the real heartbeat and deviation threshold.
+
+### 7. Explorer and faucet URLs in the docs redirect (verified)
+- `https://hashkey.blockscout.com/` → **301** → `https://hsk.blockscout.com/`. Contract-verification clients that POST to the old API URL don't follow the redirect.
+- `faucet.hsk.xyz` → `faucet.hashkeychain.net/faucet`. The testnet QuickStart still describes bridging Sepolia ETH first.
+- **Suggestion:** update the canonical URLs in QuickStart and hardhat/foundry snippets.
+
+### 8. Mainnet gas price sits at about 500 gwei (verified)
+`eth_gasPrice` returned **500.001 gwei** on mainnet against 1.001 gwei on testnet (29 Nov). It's cheap in USD, but it's 500× testnet and catches budget estimates off guard.
+- **Suggestion:** document the minimum base fee.
+
+## Low
+
+### 9. Verifier outcome classes appear only in prose (verified)
+`ACCEPT / RETRYABLE / POLICY / PERMANENT` are defined only in the guide's §10 table. Without the SDK, teams invent their own (our first draft used ACCEPT/REJECT).
+- **Suggestion:** publish the types package early (see item 1).
+
+### 10. Testnet explorer hostname (reported by other teams, unverified)
+The QuickStart lists `testnet-explorer.hsk.xyz`, which failed to connect for other teams; `testnet-explorer.hskchain.net` works.
+
+---
+
+## What worked well
+- HSK Chain is plain EVM: Hardhat, viem and OpenZeppelin 5 worked unchanged.
+- The HSP trust model (zero custody, pinned adapter, subset rule) is clean, and it's exactly what a regulated relying party needs. Corridor's design follows it directly.
+- The HashFans docs source is public on GitHub, which made it possible to track changes.

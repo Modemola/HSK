@@ -5,8 +5,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test test/*.test.ts",
-    "demo": "tsx src/demo/run.ts",
-    "console": "tsx src/console/server.ts"
+    "demo": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/demo/run.ts",
+    "console": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/console/server.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

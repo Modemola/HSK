@@ -23,6 +23,7 @@ import { CAP, type HspGateway, type TrustPolicy } from "../hsp/types.ts";
 import { Ledger } from "../agents/ledger.ts";
 import { PayoutAgent } from "../agents/payout.ts";
 import { SenderAgent } from "../agents/sender.ts";
+import { corridorAccounts } from "./wallets.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..", "..");
@@ -122,12 +123,17 @@ export async function createWorld(network: NetworkName = (process.env.CORRIDOR_N
   } else {
     const file = path.join(repoRoot, "contracts", "deployments", `${network === "mainnet" ? "hashkeyMainnet" : "hashkeyTestnet"}.json`);
     deployment = JSON.parse(fs.readFileSync(file, "utf8"));
+    // Explicit keys win; otherwise use the wallets derived from DEPLOYER_PRIVATE_KEY.
+    const d = process.env.DEPLOYER_PRIVATE_KEY ? corridorAccounts() : null;
+    const pick = (envName: string, fallback?: LocalAccount) =>
+      process.env[envName] ? privateKeyToAccount(process.env[envName] as Hex) : fallback ?? privateKeyToAccount(requireKey(envName));
+    const relayer = pick("RELAYER_PRIVATE_KEY", d?.deployer);
     accounts = {
-      deployer: privateKeyToAccount(requireKey("RELAYER_PRIVATE_KEY")),
-      sender: privateKeyToAccount(requireKey("SENDER_PRIVATE_KEY")),
-      relayer: privateKeyToAccount(requireKey("RELAYER_PRIVATE_KEY")),
-      payoutA: privateKeyToAccount(requireKey("PAYOUT_A_PRIVATE_KEY")),
-      payoutB: privateKeyToAccount(requireKey("PAYOUT_B_PRIVATE_KEY")),
+      deployer: relayer,
+      relayer,
+      sender: pick("SENDER_PRIVATE_KEY", d?.sender),
+      payoutA: pick("PAYOUT_A_PRIVATE_KEY", d?.payoutA),
+      payoutB: pick("PAYOUT_B_PRIVATE_KEY", d?.payoutB),
     };
   }
 

@@ -95,7 +95,7 @@ export class SenderAgent {
       if (!caps.includes(CAP.sanctions)) {
         const decision: VerifyDecision = {
           ok: false,
-          outcomeClass: "REJECT",
+          outcomeClass: "POLICY",
           required: [CAP.sanctions],
           satisfied: caps,
           missing: [CAP.sanctions],

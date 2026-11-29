@@ -56,7 +56,8 @@ export interface Attestation {
   signature: Hex;
 }
 
-export type OutcomeClass = "ACCEPT" | "REJECT" | "PENDING";
+/** Verifier outcome classes as defined in the HSP developer guide §10. */
+export type OutcomeClass = "ACCEPT" | "RETRYABLE" | "POLICY" | "PERMANENT";
 
 export interface VerifyDecision {
   ok: boolean;

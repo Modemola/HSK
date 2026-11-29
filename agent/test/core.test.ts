@@ -29,7 +29,7 @@ test("HSP verifier ACCEPTs a compliant payment with KYC + sanctions attestations
   assert.deepEqual(d.missing, []);
 });
 
-test("HSP verifier REJECTs when the payee lacks a sanctions attestation", async () => {
+test("HSP verifier returns POLICY when the payee lacks a sanctions attestation", async () => {
   const world = createSimulatorWorld();
   const payer = acct();
   const payee = acct();
@@ -37,12 +37,12 @@ test("HSP verifier REJECTs when the payee lacks a sanctions attestation", async 
   const hsp = new LocalHspSimulator(world, payer);
   const res = await hsp.pay({ to: payee.address, amount: 1_000_000n, reference: ref, compliance: ["kyc", "sanctions"] });
   const d = await hsp.verify(res, trustPolicyFor(world, requireAll));
-  assert.equal(d.outcomeClass, "REJECT");
+  assert.equal(d.outcomeClass, "POLICY");
   assert.deepEqual(d.missing, [CAP.sanctions]);
   assert.deepEqual(await hsp.attestableCapabilities(payee.address, [CAP.sanctions]), []);
 });
 
-test("HSP verifier REJECTs a receipt from an unpinned adapter and a tampered amount", async () => {
+test("HSP verifier returns PERMANENT for a receipt from an unpinned adapter and a tampered amount", async () => {
   const world = createSimulatorWorld();
   const payer = acct();
   const payee = acct();
@@ -52,15 +52,15 @@ test("HSP verifier REJECTs a receipt from an unpinned adapter and a tampered amo
   const res = await hsp.pay({ to: payee.address, amount: 1_000_000n, reference: ref, compliance: ["kyc", "sanctions"] });
 
   const wrongAdapter = { ...trustPolicyFor(world, requireAll), adapterAddress: acct().address };
-  assert.equal((await hsp.verify(res, wrongAdapter)).outcomeClass, "REJECT");
+  assert.equal((await hsp.verify(res, wrongAdapter)).outcomeClass, "PERMANENT");
 
   const tampered = { ...res, receipt: { ...res.receipt, amount: "1" } };
   const d = await hsp.verify(tampered, trustPolicyFor(world, requireAll));
-  assert.equal(d.outcomeClass, "REJECT");
+  assert.equal(d.outcomeClass, "PERMANENT");
   assert.ok(d.missing.includes(CAP.settlementVerified));
 });
 
-test("HSP verifier ignores attestations from untrusted issuers", async () => {
+test("HSP verifier (POLICY) ignores attestations from untrusted issuers", async () => {
   const world = createSimulatorWorld();
   const rogue = createSimulatorWorld({ chainId: world.chainId });
   const payer = acct();
@@ -70,7 +70,7 @@ test("HSP verifier ignores attestations from untrusted issuers", async () => {
   const rogueHsp = new LocalHspSimulator({ ...rogue, adapter: world.adapter }, payer);
   const res = await rogueHsp.pay({ to: payee.address, amount: 5n, reference: ref, compliance: ["kyc", "sanctions"] });
   const d = await rogueHsp.verify(res, trustPolicyFor(world, requireAll));
-  assert.equal(d.outcomeClass, "REJECT");
+  assert.equal(d.outcomeClass, "POLICY");
   assert.deepEqual(d.missing, [CAP.kyc, CAP.sanctions]);
 });
 

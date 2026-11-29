@@ -7,6 +7,7 @@
 const fs = require("fs");
 const path = require("path");
 const { ethers, network } = require("hardhat");
+const { corridorWallets } = require("./wallets");
 
 // Stablecoins accepted by HSP on HashKey Chain (from the HashKey Merchant support matrix).
 const STABLECOIN = {
@@ -41,6 +42,12 @@ async function main() {
 
   await (await registry.setEscrow(await escrow.getAddress())).wait();
 
+  // Operators default to the wallets derived from DEPLOYER_PRIVATE_KEY (scripts/wallets.js).
+  const derived = process.env.DEPLOYER_PRIVATE_KEY && network.name !== "hardhat" ? corridorWallets() : null;
+  if (derived) {
+    process.env.SENDER_OPERATOR ||= derived.sender.address;
+    process.env.PAYOUT_OPERATORS ||= `${derived.payoutA.address},${derived.payoutB.address}`;
+  }
   const relayer = process.env.RELAYER_ADDRESS || deployer.address;
   await (await escrow.setRelayer(relayer, true)).wait();
   await (await anchor.setAnchorer(relayer, true)).wait();

@@ -7,6 +7,10 @@ const path = require("path");
 
 const SOLC_VERSION = "0.8.28";
 
+// Hardhat's HTTP provider only honours lowercase `http_proxy`; map the standard HTTPS proxy
+// variable so remote networks work behind an egress proxy.
+if (!process.env.http_proxy && process.env.HTTPS_PROXY) process.env.http_proxy = process.env.HTTPS_PROXY;
+
 // binaries.soliditylang.org may be unreachable (sandboxed CI, restricted
 // networks). Use the solcjs build shipped in the `solc` npm package instead.
 subtask(TASK_COMPILE_SOLIDITY_GET_SOLC_BUILD, async (args, hre, runSuper) => {
