@@ -1,0 +1,73 @@
+
+> demo
+> NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/demo/run.ts
+
+Corridor demo — network=testnet chainId=133 HSP=local-simulator valueScale=1
+
+Scenario 1 — SME pays a Hong Kong supplier
+▶ CR-1795989530-001 Seoul Auto Parts Co. → Kowloon Parts Trading Ltd: ₩3,000,000 — "Invoice KPT-2026-118 — brake pads, 400 units"
+  compliance ALLOW_WITH_TRAVEL_RULE (intent: heuristic)
+  quotes Victoria Payout (demo): HK$16869.91 (45bps, 15m) | Harbour Cash (demo): HK$16937.72 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0x7b8bbc9e5043e60f… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 2177.068215 USDC  https://testnet-explorer.hskchain.net/tx/0x20624a335f1e70b5de828f18ad9314e4ad287d87b23071489d61d8534024ea2b
+  relayer HSP receipt anchored  https://testnet-explorer.hskchain.net/tx/0xaa1887d7d2bf32fc557084c8dee3ea08b8d4269056aaa0ec30011088a55b6662
+  payout HK$16869.91 delivered (FPS-89530001-MX2DSW9W, simulated FPS)
+  escrow released to payout operator  https://testnet-explorer.hskchain.net/tx/0x9922229faa467fcc818266c5450d9f1aef63e93f4e630ff28081f65c2fcc40cd
+  evidence Settlement pack 0x4727a738bfe71169… anchored  https://testnet-explorer.hskchain.net/tx/0x97ef26e21b3a01506eb3e5f8bd0a0573ecfb49fddf5e9175eca331958c49d487
+  → SETTLED
+
+Scenario 2 — structuring attempt (3 × HK$7,900)
+▶ CR-1795989551-101 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "for family"
+  compliance ALLOW (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+  quotes Victoria Payout (demo): HK$7840.85 (45bps, 15m) | Harbour Cash (demo): HK$7872.37 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0xa387eda20e001484… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 1011.865022 USDC  https://testnet-explorer.hskchain.net/tx/0x130c134408aa68a25d34897aa02aa8010fadbc1ed4cdad198c7fda3465a66929
+  relayer HSP receipt anchored  https://testnet-explorer.hskchain.net/tx/0x0bcfa530063850a2c72ec87dc025202af615cea17695c836e78ad284d2b0a894
+  payout HK$7840.85 delivered (FPS-89551101-MX2DTBP4, simulated FPS)
+  escrow released to payout operator  https://testnet-explorer.hskchain.net/tx/0x4b9f12f62af4e149eaf82da7d3722955cf80ed64901cdb16f15dcd2077d6931a
+  evidence Settlement pack 0x1e04adc6cf1db14b… anchored  https://testnet-explorer.hskchain.net/tx/0x39ab1a305ec3a90a3a084aaf7e501e2e881e62121c288fc7b63d1ae3caa277c6
+  → SETTLED
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as family support.
+
+▶ CR-1795989551-102 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "family 2"
+  compliance BLOCK (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+    · STRUCTURING_ORIGINATOR: 2 near-threshold transfers from Nguyen Van An within 72h total HK$15800, above the HK$8,000 threshold
+    · INTENT_EVASION: no memo indicators; risk raised by the linked-transfer pattern
+  evidence Blocked pack 0x6e25cbc5cfc20de1… anchored  https://testnet-explorer.hskchain.net/tx/0xced7149436b83d0a33512232f40ce8ed5f6b527dc7165e16671a9b5cfa3a2bc4
+  → BLOCKED: Refuse the split transfer. If the payment is legitimate, resubmit as one aggregated transfer with a full Travel-Rule packet; record an internal suspicious-activity note.
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as family support. Linked recent transfers indicate structuring below the Travel-Rule threshold.
+
+▶ CR-1795989551-103 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "신고 안 되게 세 번 나눠서 보내요 (sending in three parts so it isn't reported)"
+  compliance BLOCK (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+    · STRUCTURING_ORIGINATOR: 3 near-threshold transfers from Nguyen Van An within 72h total HK$23700, above the HK$8,000 threshold
+    · INTENT_EVASION: states intent to split the payment; 나눠서 보내기 (split into parts); 신고 회피 (avoid reporting)
+  evidence Blocked pack 0x1781cbb08f755b5a… anchored  https://testnet-explorer.hskchain.net/tx/0x8f4f7c7f7f1f8d17158b3e7943d2c8b152db527063cd64a6a2f283a910b8403d
+  → BLOCKED: Refuse the split transfer. If the payment is legitimate, resubmit as one aggregated transfer with a full Travel-Rule packet; record an internal suspicious-activity note.
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as unclear. The memo contains evasion indicators: states intent to split the payment; 나눠서 보내기 (split into parts); 신고 회피 (avoid reporting). Linked recent transfers indicate structuring below the Travel-Rule threshold.
+
+Scenario 3 — payout operator misses the SLA
+▶ CR-1795989579-201 Seoul Auto Parts Co. → Kowloon Parts Trading Ltd: ₩1,200,000 — "Invoice KPT-2026-131 — wiper blades"
+  compliance ALLOW (intent: heuristic)
+  quotes Victoria Payout (demo): HK$6747.96 (45bps, 15m) | Harbour Cash (demo): HK$6775.09 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0x202a2d3398c36637… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 870.827286 USDC  https://testnet-explorer.hskchain.net/tx/0xfb7611938367e77e086ea13760c4812aa9dadbc453ec3389a8d03b9f295e577d
+  relayer HSP receipt anchored  https://testnet-explorer.hskchain.net/tx/0x1ab495ecbb381995a49b1d038fbb0f45365cc7cff3230c4b4bfb30ed271cbd73
+  waiting 95s for the SLA to lapse…
+  escrow refunded to sender after SLA  https://testnet-explorer.hskchain.net/tx/0xbd1272a96c7f5d281a7820d0b2b45bd5973abc98c216242918c416b7fa011ff8
+  evidence Refund pack 0x282b8ef711b049c0… anchored  https://testnet-explorer.hskchain.net/tx/0xf5404774ffa3ca866b4e08ff8abaca95cc72774f88f93e93b6af8cfaa2aa82ec
+  → REFUNDED
+
+On-chain record for Victoria Payout (demo): settled=2 refunded=1 volume=3188.933237 USDC
+Ledger and evidence packs: /home/user/hsk/.corridor-data

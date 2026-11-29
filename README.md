@@ -4,11 +4,11 @@
 
 > Corridor lets licensed money-transfer companies send stablecoin payments from Korea to Hong Kong. Their AI agents refuse transfers that were split to dodge reporting, prove every payment was sanctions-screened, and leave a receipt any auditor can check on HSK Chain.
 
+**It's not a mock.** Real transactions on HSK Chain testnet: an evidence pack [anchored on chain](https://testnet-explorer.hskchain.net/tx/0x97ef26e21b3a01506eb3e5f8bd0a0573ecfb49fddf5e9175eca331958c49d487) after the escrow [released](https://testnet-explorer.hskchain.net/tx/0x9922229faa467fcc818266c5450d9f1aef63e93f4e630ff28081f65c2fcc40cd) to the payout operator. Full run: [evidence/phase0-testnet-report.md](evidence/phase0-testnet-report.md). Mainnet deploy on demo-team selection; see [Known limits](#known-limits).
+
 **Built for** HSK Chain Horizon Hackathon · Seoul · **Track** Agent Payments & A2A Settlement · **Team** @Modemola · **License** MIT
 
-**Live proof page:** [`docs/proof/index.html`](docs/proof/index.html) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain mainnet (177)
-
-**It's not a mock.** Real transactions on HSK Chain: _testnet run pending a faucet claim (free); mainnet deploy on demo-team selection. See [Known limits](#known-limits). Every step already runs on a local EVM chain from one command._
+**Live proof page:** [`docs/proof/index.html`](docs/proof/index.html) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain testnet (133) now; mainnet (177) on demo-team selection
 
 **Fastest way to judge this:** open [`docs/proof/index.html`](docs/proof/index.html) and press **Re-verify against HSK Chain**. No wallet, no server. Or run `cd agent && npm install && npm run demo` (no keys needed).
 
@@ -38,14 +38,18 @@ The brief asks for agents where "Payment Agent takes receiving agent's terms →
 Remove HSP and the attestations, the verifier decision and the receipt that unlocks the escrow are gone. Remove HSK Chain and there's no escrow, operator registry or evidence anchor.
 
 ## Live deployments
-| Contract | Address |
-| --- | --- |
-| CorridorRegistry | _pending mainnet deploy_ |
-| CorridorEscrow | _pending mainnet deploy_ |
-| EvidenceAnchor | _pending mainnet deploy_ |
-| USDC.e (settlement asset, HashKey) | [`0x054ed458…8D0a`](https://hsk.blockscout.com/address/0x054ed45810DbBAb8B27668922D110669c9D88D0a) |
+**HSK testnet (chain 133)**, deployed 29 Nov 2026 by [`0x3ACB…d185`](https://testnet-explorer.hskchain.net/address/0x3ACB6d0Cb65532A90665330f5FF4CbC0C68Cd185) ([`contracts/deployments/hashkeyTestnet.json`](contracts/deployments/hashkeyTestnet.json)):
 
-Operator wallets (derived from the deployer key, see `contracts/scripts/wallets.js`): sender [`0xE6fB…6957`](https://hsk.blockscout.com/address/0xE6fB0784BA1515807fe72CEad1C711a3d9ca6957), payout A [`0xd7A4…aC1B`](https://hsk.blockscout.com/address/0xd7A4e1088B237706dE5088fdc5F1024A38E5aC1B), payout B [`0xE6a8…9520`](https://hsk.blockscout.com/address/0xE6a80d670823DBb82a4d4891Ec59b1ACA7F19520).
+| Contract | Address | Source |
+| --- | --- | --- |
+| CorridorRegistry | [`0x3C921F61…870D`](https://testnet-explorer.hskchain.net/address/0x3C921F614118BD88F35E0576f1143aC46aA1870D) | verified |
+| CorridorEscrow | [`0x0752e0d2…03c7`](https://testnet-explorer.hskchain.net/address/0x0752e0d2fCb1b730b264EDeAc46D78a017ea03c7) | verified |
+| EvidenceAnchor | [`0x635B5333…3585`](https://testnet-explorer.hskchain.net/address/0x635B53339d5F9AA7B0aE778BfAEf9B3082603585) | verified |
+| Corridor Test USDC (tUSDC, **test token**) | [`0xb78c43e7…AA13`](https://testnet-explorer.hskchain.net/address/0xb78c43e7Df50a30D93f33B24De3554C9c286AA13) | not verified (explorer 413, see feedback #9) |
+
+Operator wallets (derived from the deployer key, see `contracts/scripts/wallets.js`): sender [`0xE6fB…6957`](https://testnet-explorer.hskchain.net/address/0xE6fB0784BA1515807fe72CEad1C711a3d9ca6957), payout A [`0xd7A4…aC1B`](https://testnet-explorer.hskchain.net/address/0xd7A4e1088B237706dE5088fdc5F1024A38E5aC1B), payout B [`0xE6a8…9520`](https://testnet-explorer.hskchain.net/address/0xE6a80d670823DBb82a4d4891Ec59b1ACA7F19520).
+
+**HSK mainnet (chain 177):** _pending demo-team selection_. Settlement asset there: USDC.e [`0x054ed458…8D0a`](https://hsk.blockscout.com/address/0x054ed45810DbBAb8B27668922D110669c9D88D0a).
 
 ## Run it yourself
 ```bash
@@ -62,6 +66,7 @@ On HSK testnet (free: claim testnet HSK for the deployer at the HashKey faucet),
 cd contracts
 USE_TEST_TOKEN=1 npx hardhat run scripts/deploy.js --network hashkeyTestnet   # tUSDC test token until the HSP faucet is live
 npx hardhat run scripts/fund.js --network hashkeyTestnet
+npx hardhat compile && node scripts/verify-blockscout.js hashkeyTestnet           # explorer verification (see feedback #9)
 cd ../agent && CORRIDOR_NETWORK=testnet CORRIDOR_SLA_SECONDS=90 npm run demo && npm run snapshot
 ```
 
@@ -77,8 +82,9 @@ cd ../agent && CORRIDOR_NETWORK=mainnet CORRIDOR_SLA_SECONDS=90 npm run demo && 
 With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HSP_COORDINATOR_URL`, `HSP_API_KEY`, `HSP_ISSUER_URL`, `HSP_PRIVATE_KEY`, `HSP_ADAPTER_ADDRESS` and `HSP_TRUSTED_ISSUERS` (see `.env.example`). The agent switches from the simulator automatically.
 
 ## Known limits
-- **No public-chain transaction yet.** The plan is testnet now (free) and mainnet once selected as a demo team, which is what the brief requires to claim. The deployer `0x3ACB…d185` is waiting on a testnet faucet claim. Contracts are tested; deploy, fund and status scripts are ready for both networks.
-- **On testnet the settlement token is "Corridor Test USDC" (tUSDC)** until the HSP sandbox faucet provides testnet USDC. It's labelled in the console. Mainnet uses real USDC.e.
+- **Testnet only so far.** All three cases ran on HSK testnet (chain 133) on 29 Nov. Mainnet (required to claim prizes) is planned once selected as a demo team; the deploy, fund and status scripts are the same for both networks.
+- **On testnet the settlement token is "Corridor Test USDC" (tUSDC)**, a mintable test token, until the HSP sandbox faucet provides testnet USDC. It's labelled in the console and the deployment file; the demo log prints amounts as "USDC". Mainnet uses real USDC.e.
+- **tUSDC source isn't verified on the explorer**: its inputs exceed the testnet explorer's request-size limit (feedback #9). Registry, Escrow and EvidenceAnchor are verified.
 - **HSP runs on the local protocol simulator** until the organisers share the SDK and sandbox. The simulator follows the official guide's wire objects, subset rule and outcome classes, and is labelled `local-simulator` everywhere. `agent/src/hsp/coordinator.ts` targets the real SDK, but its field mapping is UNVERIFIED until the SDK is available.
 - **HSP is documented on testnet only**, so mainnet escrow and testnet HSP are linked by a **trusted relayer** that anchors the ACCEPTed receipt hash.
 - **Simulated:** KRW collection, HKD payout (FPS), FX rates, operator licences. **Modelled:** the Travel-Rule packet (IVMS101-style) and the Korean FX-report record (the official schema isn't public).
@@ -87,10 +93,10 @@ With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HS
 - Not audited.
 
 ## Evidence
-[`evidence/`](evidence/): phase reports, test logs (10/10 contracts, 11/11 agent), the full local demo log and console screenshots.
+[`evidence/`](evidence/): phase reports, test logs (10/10 contracts, 11/11 agent), the full local and testnet demo logs, the testnet deployment report and console screenshots.
 
 ## Feedback for HashKey
-See [feedback.md](feedback.md): 10 findings ranked by severity, verified against mainnet and the HSP docs source.
+See [feedback.md](feedback.md): 11 findings ranked by severity, verified against mainnet and the HSP docs source.
 
 ## Repository
 | Path | What |

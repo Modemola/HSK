@@ -8,15 +8,18 @@
 - **Repo:** https://github.com/modemola/hsk
 - **Demo video:** _link_
 - **Proof page:** _GitHub Pages link to docs/proof/_
-- **Contracts:** _mainnet addresses from contracts/deployments/hashkeyMainnet.json_
+- **Contracts:** testnet in `contracts/deployments/hashkeyTestnet.json` (Registry `0x3C921F61…870D`, Escrow `0x0752e0d2…03c7`, EvidenceAnchor `0x635B5333…3585`); _mainnet addresses from hashkeyMainnet.json after selection_
 
 ## Proof
-- [ ] At least one real mainnet transaction linked in the first five lines of the README
-- [ ] Contract addresses in a table, each linked to hsk.blockscout.com (and verified there)
+- [x] At least one real **testnet** transaction linked in the first five lines of the README (29 Nov)
+- [ ] Same for a mainnet transaction (after demo-team selection)
+- [x] Testnet contract addresses in a table, linked to testnet-explorer.hskchain.net; Registry, Escrow, EvidenceAnchor verified (tUSDC test token not: explorer 413)
+- [ ] Mainnet addresses linked to hsk.blockscout.com and verified there
 - [x] `evidence/` with phase reports, screenshots and logs
 - [x] No fake data in the main flow; simulator and simulated rails labelled
 
 ## Judge experience
+- [x] Proof page rebuilt from the **testnet** run; headless Re-verify shows hash match and "anchored on chain" via testnet.hsk.xyz
 - [ ] Proof page rebuilt from the **mainnet** run (`npm run snapshot`) and served on GitHub Pages; opens in a private window
 - [x] One link or command for the core feature without setup
 - [ ] Demo video ≤ 5 min, following `docs/PITCH.md`, opening a mainnet tx on Blockscout

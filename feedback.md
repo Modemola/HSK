@@ -46,14 +46,22 @@ On 29 Nov, `latestRoundData()` on `0x86CE42c1b714149Dc3A7b17169EF67b5F78A224b` r
 `eth_gasPrice` returned **500.001 gwei** on mainnet against 1.001 gwei on testnet (29 Nov). It's cheap in USD, but it's 500× testnet and catches budget estimates off guard.
 - **Suggestion:** document the minimum base fee.
 
+### 9. `hardhat verify` fails on the testnet explorer with "Unexpected token '<'" (verified)
+The explorer's APISIX gateway in front of `testnet-explorer.hskchain.net/api` rejects large POST bodies with **413 Request Entity Too Large** (an HTML page). `hardhat verify` (hardhat-verify 2.1.4) posts the whole project's solc input, so it fails with `Unexpected token '<', "<html>"... is not valid JSON`, which reads like a client bug.
+- **Measured (29 Nov):** a 43 KB standard-json input was accepted; 149 KB (an ERC-20 with OpenZeppelin `ERC20Permit` imports) got 413. The limit is somewhere in between.
+- **Impact:** most teams can't verify with the standard tool. Our test token (`MockUSDC`, 149 KB of sources) is still unverified.
+- **Workaround:** post only the contract's own import closure to the Etherscan-compatible endpoint (`contracts/scripts/verify-blockscout.js`). Registry, Escrow and EvidenceAnchor verified this way.
+- **Repro:** `npx hardhat verify --network hashkeyTestnet <address> <args>` with a project that imports OpenZeppelin; or POST a >150 KB body to `https://testnet-explorer.hskchain.net/api`.
+- **Suggestion:** raise the gateway's body limit (Blockscout's own default handles multi-MB inputs) and return JSON errors from `/api`.
+
 ## Low
 
-### 9. Verifier outcome classes appear only in prose (verified)
+### 10. Verifier outcome classes appear only in prose (verified)
 `ACCEPT / RETRYABLE / POLICY / PERMANENT` are defined only in the guide's §10 table. Without the SDK, teams invent their own (our first draft used ACCEPT/REJECT).
 - **Suggestion:** publish the types package early (see item 1).
 
-### 10. Testnet explorer hostname (reported by other teams, unverified)
-The QuickStart lists `testnet-explorer.hsk.xyz`, which failed to connect for other teams; `testnet-explorer.hskchain.net` works.
+### 11. Testnet explorer hostname (partly verified)
+The QuickStart lists `testnet-explorer.hsk.xyz`, which failed to connect for other teams (we did not test it). We verified that `testnet-explorer.hskchain.net` works: our whole testnet run (29 Nov) is browsable there and its `/api` and `/api/v2` endpoints answer.
 
 ---
 

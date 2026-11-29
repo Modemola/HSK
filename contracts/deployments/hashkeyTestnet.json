@@ -1,0 +1,17 @@
+{
+  "network": "hashkeyTestnet",
+  "chainId": 133,
+  "deployedAt": "2026-11-29T21:56:26.873Z",
+  "deployer": "0x3ACB6d0Cb65532A90665330f5FF4CbC0C68Cd185",
+  "stablecoin": "0xb78c43e7Df50a30D93f33B24De3554C9c286AA13",
+  "stablecoinIsTestToken": true,
+  "registry": "0x3C921F614118BD88F35E0576f1143aC46aA1870D",
+  "escrow": "0x0752e0d2fCb1b730b264EDeAc46D78a017ea03c7",
+  "evidenceAnchor": "0x635B53339d5F9AA7B0aE778BfAEf9B3082603585",
+  "relayer": "0x3ACB6d0Cb65532A90665330f5FF4CbC0C68Cd185",
+  "operators": [
+    "0xE6fB0784BA1515807fe72CEad1C711a3d9ca6957",
+    "0xd7A4e1088B237706dE5088fdc5F1024A38E5aC1B",
+    "0xE6a80d670823DBb82a4d4891Ec59b1ACA7F19520"
+  ]
+}
