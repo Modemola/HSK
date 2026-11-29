@@ -50,14 +50,3 @@ Recording: clean browser profile, 125% zoom, wallets pre-funded, run the demo on
 ## Submission checklist
 
 See [SUBMISSION_CHECKLIST.md](../SUBMISSION_CHECKLIST.md).
-
-<!-- superseded checklist kept below for history -->
-## Old checklist
-
-- [ ] Contracts deployed and verified on HSK mainnet; addresses in README
-- [ ] One full mainnet demo run recorded (Blockscout links visible)
-- [ ] HSP Coordinator run (or clearly labelled simulator run if sandbox access never arrives)
-- [ ] `ANTHROPIC_API_KEY` set for the recorded run so the narrative comes from Claude
-- [ ] 3-minute video and 5-slide deck
-- [ ] DoraHacks BUIDL page: track 2, repo link, video, real-vs-simulated table
-- [ ] Submit by 2 Dec evening KST (buffer)
