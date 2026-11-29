@@ -85,7 +85,7 @@
     <h3 style="margin-top:0">What is real and what is simulated</h3>
     <table>
       <tr><th>Layer</th><th>Status</th></tr>
-      <tr><td>CorridorRegistry, CorridorEscrow, EvidenceAnchor</td><td>Real contracts; on HSK Chain mainnet (177) in the submission run, USDC.e at a stated value scale</td></tr>
+      <tr><td>CorridorRegistry, CorridorEscrow, EvidenceAnchor</td><td id="contractsRow">Real contracts on HSK Chain</td></tr>
       <tr><td>HSP compliant payment, attestations, verifier</td><td id="hspRow">—</td></tr>
       <tr><td>Compliance rules (structuring, smurfing, Travel-Rule threshold, screening)</td><td>Real code; watch-list is a demo list</td></tr>
       <tr><td>Memo intent analysis</td><td>Claude when an API key is set, otherwise keyword heuristic (shown per case)</td></tr>
@@ -176,6 +176,11 @@ function renderBadges() {
     (meta.valueScale !== 1 ? `<span class="badge warn">on-chain value × ${meta.valueScale}</span>` : "") +
     (meta.stablecoinIsTestToken ? `<span class="badge warn">settlement token: tUSDC (test)</span>` : "") +
     `<span class="badge">escrow <span class="mono">${meta.deployment.escrow.slice(0, 8)}…</span></span>`;
+  $("#contractsRow").textContent = meta.chainId === 177
+    ? "Real contracts on HSK Chain mainnet (177), settling real USDC.e at the value scale shown above"
+    : meta.chainId === 133
+      ? "Real contracts on HSK Chain testnet (133); settlement token is the labelled test token tUSDC. Mainnet deploy follows demo-team selection"
+      : "Real contracts on a local development chain";
   $("#hspRow").textContent = meta.hspBackend === "hsp-coordinator"
     ? "Real HSP: organiser's sandbox Coordinator and issuer (testnet)"
     : "Local protocol simulator (same mandate/receipt/attestation model and subset rule; not HashKey's Coordinator)";
