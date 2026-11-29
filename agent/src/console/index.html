@@ -162,6 +162,7 @@ function renderBadges() {
   const hsp = meta.hspBackend === "hsp-coordinator" ? ["HSP Coordinator", "ok"] : ["HSP: local protocol simulator", "warn"];
   $("#badges").innerHTML = `<span class="badge ${net[1]}">${net[0]}</span><span class="badge ${hsp[1]}">${hsp[0]}</span>` +
     (meta.valueScale !== 1 ? `<span class="badge warn">on-chain value × ${meta.valueScale}</span>` : "") +
+    (meta.stablecoinIsTestToken ? `<span class="badge warn">settlement token: tUSDC (test)</span>` : "") +
     `<span class="badge">escrow <span class="mono">${meta.deployment.escrow.slice(0, 8)}…</span></span>`;
   $("#hspRow").textContent = meta.hspBackend === "hsp-coordinator"
     ? "Real HSP: organiser's sandbox Coordinator and issuer (testnet)"

@@ -18,7 +18,8 @@ contract MockUSDC is ERC20, EIP712 {
 
     event AuthorizationUsed(address indexed authorizer, bytes32 indexed nonce);
 
-    constructor() ERC20("USD Coin", "USDC") EIP712("USD Coin", "2") {}
+    // Clearly named as a test token so it can never be mistaken for real USDC on a public explorer.
+    constructor() ERC20("Corridor Test USDC", "tUSDC") EIP712("Corridor Test USDC", "2") {}
 
     function decimals() public pure override returns (uint8) {
         return 6;

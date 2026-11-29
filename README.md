@@ -8,7 +8,7 @@
 
 **Live proof page:** [`docs/proof/index.html`](docs/proof/index.html) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain mainnet (177)
 
-**It's not a mock.** Real transaction on HSK Chain mainnet: _pending deployer funding. See [Known limits](#known-limits). Until then, every step runs on a local EVM chain from one command._
+**It's not a mock.** Real transactions on HSK Chain: _testnet run pending a faucet claim (free); mainnet deploy on demo-team selection. See [Known limits](#known-limits). Every step already runs on a local EVM chain from one command._
 
 **Fastest way to judge this:** open [`docs/proof/index.html`](docs/proof/index.html) and press **Re-verify against HSK Chain**. No wallet, no server. Or run `cd agent && npm install && npm run demo` (no keys needed).
 
@@ -57,7 +57,15 @@ npm run console                                         # http://localhost:4177
 npm run snapshot                                        # rebuild docs/proof/index.html
 ```
 
-On HSK mainnet, with `DEPLOYER_PRIVATE_KEY` set and the deployer funded:
+On HSK testnet (free: claim testnet HSK for the deployer at the HashKey faucet), with `DEPLOYER_PRIVATE_KEY` set:
+```bash
+cd contracts
+USE_TEST_TOKEN=1 npx hardhat run scripts/deploy.js --network hashkeyTestnet   # tUSDC test token until the HSP faucet is live
+npx hardhat run scripts/fund.js --network hashkeyTestnet
+cd ../agent && CORRIDOR_NETWORK=testnet CORRIDOR_SLA_SECONDS=90 npm run demo && npm run snapshot
+```
+
+On HSK mainnet (about 5 HSK of gas; USDC.e locked at 1/10,000 of the displayed value, a few cents in total):
 ```bash
 cd contracts
 npx hardhat run scripts/status.js --network hashkeyMainnet   # balances
@@ -69,7 +77,8 @@ cd ../agent && CORRIDOR_NETWORK=mainnet CORRIDOR_SLA_SECONDS=90 npm run demo && 
 With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HSP_COORDINATOR_URL`, `HSP_API_KEY`, `HSP_ISSUER_URL`, `HSP_PRIVATE_KEY`, `HSP_ADAPTER_ADDRESS` and `HSP_TRUSTED_ISSUERS` (see `.env.example`). The agent switches from the simulator automatically.
 
 ## Known limits
-- **No mainnet transaction yet.** Contracts are tested and the deploy, fund and status scripts are ready. The deployer wallet `0x3ACB…d185` holds 0 HSK.
+- **No public-chain transaction yet.** The plan is testnet now (free) and mainnet once selected as a demo team, which is what the brief requires to claim. The deployer `0x3ACB…d185` is waiting on a testnet faucet claim. Contracts are tested; deploy, fund and status scripts are ready for both networks.
+- **On testnet the settlement token is "Corridor Test USDC" (tUSDC)** until the HSP sandbox faucet provides testnet USDC. It's labelled in the console. Mainnet uses real USDC.e.
 - **HSP runs on the local protocol simulator** until the organisers share the SDK and sandbox. The simulator follows the official guide's wire objects, subset rule and outcome classes, and is labelled `local-simulator` everywhere. `agent/src/hsp/coordinator.ts` targets the real SDK, but its field mapping is UNVERIFIED until the SDK is available.
 - **HSP is documented on testnet only**, so mainnet escrow and testnet HSP are linked by a **trusted relayer** that anchors the ACCEPTed receipt hash.
 - **Simulated:** KRW collection, HKD payout (FPS), FX rates, operator licences. **Modelled:** the Travel-Rule packet (IVMS101-style) and the Korean FX-report record (the official schema isn't public).

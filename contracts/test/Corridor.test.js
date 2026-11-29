@@ -44,7 +44,7 @@ async function lockFor(f, { amount = USDC(100), sla = 3600, payout = f.payoutA }
 
 async function signReceiveAuth(token, signer, to, value, nonce, validBefore) {
   const domain = {
-    name: "USD Coin",
+    name: "Corridor Test USDC",
     version: "2",
     chainId: (await ethers.provider.getNetwork()).chainId,
     verifyingContract: await token.getAddress(),

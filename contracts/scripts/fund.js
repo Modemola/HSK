@@ -11,7 +11,7 @@ const USDC = {
 
 async function main() {
   const w = corridorWallets(ethers.provider);
-  const gas = ethers.parseEther(process.env.GAS_PER_OPERATOR || "0.6");
+  const gas = ethers.parseEther(process.env.GAS_PER_OPERATOR || (network.name === "hashkeyMainnet" ? "0.6" : "0.02"));
   const usdcTarget = ethers.parseUnits(process.env.SENDER_USDC || "4.5", 6);
   const fmt = (v) => ethers.formatEther(v);
 
@@ -28,8 +28,21 @@ async function main() {
     }
   }
 
-  const token = USDC[network.name];
-  if (token) {
+  const fs = require("fs");
+  const path = require("path");
+  const depFile = path.join(__dirname, "..", "deployments", `${network.name}.json`);
+  const dep = fs.existsSync(depFile) ? JSON.parse(fs.readFileSync(depFile, "utf8")) : null;
+  const token = dep?.stablecoin || USDC[network.name];
+  if (dep?.stablecoinIsTestToken) {
+    // Test token: mint instead of transferring real funds.
+    const t = new ethers.Contract(token, ["function mint(address,uint256)", "function balanceOf(address) view returns (uint256)"], w.deployer);
+    const have = await t.balanceOf(w.sender.address);
+    if (have < usdcTarget * 1000n) {
+      const tx = await t.mint(w.sender.address, usdcTarget * 1000n);
+      await tx.wait();
+      console.log(`tUSDC minted → sender ${ethers.formatUnits(usdcTarget * 1000n, 6)}  tx ${tx.hash}`);
+    }
+  } else if (token) {
     const erc20 = new ethers.Contract(
       token,
       ["function balanceOf(address) view returns (uint256)", "function transfer(address,uint256) returns (bool)"],

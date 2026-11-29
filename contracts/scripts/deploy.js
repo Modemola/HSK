@@ -21,12 +21,15 @@ async function main() {
   const [deployer] = await ethers.getSigners();
   console.log(`network=${network.name} deployer=${deployer.address}`);
 
-  let tokenAddress = process.env.STABLECOIN_ADDRESS || STABLECOIN[network.name];
+  // USE_TEST_TOKEN=1 deploys "Corridor Test USDC" (tUSDC) instead, e.g. on testnet before the
+  // HSP faucet is available. Never used on mainnet.
+  const useTestToken = process.env.USE_TEST_TOKEN === "1" && network.name !== "hashkeyMainnet";
+  let tokenAddress = useTestToken ? undefined : process.env.STABLECOIN_ADDRESS || STABLECOIN[network.name];
   if (!tokenAddress) {
     const mock = await (await ethers.getContractFactory("MockUSDC")).deploy();
     await mock.waitForDeployment();
     tokenAddress = await mock.getAddress();
-    console.log(`MockUSDC (local only) ${tokenAddress}`);
+    console.log(`Corridor Test USDC (tUSDC, test token) ${tokenAddress}`);
   }
 
   const registry = await (await ethers.getContractFactory("CorridorRegistry")).deploy(deployer.address);
@@ -86,6 +89,7 @@ async function main() {
     deployedAt: new Date().toISOString(),
     deployer: deployer.address,
     stablecoin: tokenAddress,
+    stablecoinIsTestToken: !STABLECOIN[network.name] || useTestToken,
     registry: await registry.getAddress(),
     escrow: await escrow.getAddress(),
     evidenceAnchor: await anchor.getAddress(),

@@ -20,7 +20,7 @@ Operator wallets are derived from `DEPLOYER_PRIVATE_KEY` (`contracts/scripts/wal
 | payout B (Harbour Cash) | `0xE6a80d670823DBb82a4d4891Ec59b1ACA7F19520` |
 
 ## Blocked
-- All four wallets hold 0 HSK and 0 USDC.e on mainnet. Deploying needs about 3 HSK of gas at 500 gwei; the full demo about 2 HSK more, plus ~4.5 USDC.e for the sender.
+- All four wallets hold 0 HSK on mainnet and testnet. The team can't fund mainnet now, so the plan is testnet first (PRD-DELTA 7). This needs a faucet claim for the deployer; testnet gas is 1 gwei, so the whole run costs about 0.01 test HSK.
 
 ## Commands
 ```bash

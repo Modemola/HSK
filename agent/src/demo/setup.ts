@@ -161,7 +161,9 @@ export async function createWorld(network: NetworkName = (process.env.CORRIDOR_N
     trust = trustPolicyFor(world);
   }
 
-  const valueScale = Number(process.env.CORRIDOR_VALUE_SCALE ?? (network === "local" ? 1 : 0.001));
+  // Local chain and test tokens use full value; real USDC.e on mainnet is scaled down (1/10,000 → cents).
+  const testToken = network === "local" || Boolean((deployment as { stablecoinIsTestToken?: boolean }).stablecoinIsTestToken);
+  const valueScale = Number(process.env.CORRIDOR_VALUE_SCALE ?? (testToken ? 1 : 0.0001));
   const payouts = [
     new PayoutAgent(payoutNames[0]!, accounts.payoutA, { feeBps: 45, fxSpreadBps: 30, etaMinutes: 15 }, trust, ledger),
     // Cheapest quote — but its HSP issuer will not attest sanctions screening.
@@ -187,6 +189,7 @@ export async function createWorld(network: NetworkName = (process.env.CORRIDOR_N
     explorer: chain.chain.blockExplorers?.default.url ?? null,
     deployment,
     hspBackend: gateway.backend,
+    stablecoinIsTestToken: testToken,
     valueScale,
     operators: {
       sender: { name: "Hanbit Remit (demo)", address: accounts.sender.address },
