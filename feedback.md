@@ -65,6 +65,11 @@ The QuickStart lists `testnet-explorer.hsk.xyz`, which failed to connect for oth
 
 ---
 
+### 12. Two "USDC" contracts on testnet, and no documented faucet for either (verified)
+The merchant docs (hashfans.io, merchant-docs-all-in-one.pdf) list testnet USDC as `0x79AEc4EeA31D50792F61D1Ca0733C18c89524C9e`. A second contract, `0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6` ("USD Coin", USDC, 6 decimals), is also live on chain 133 and gets passed around as the "HSP sandbox USDC". The docs don't say which one HSP uses or where builders can get test balances.
+**Reproduce:** call `symbol()` and `decimals()` on both addresses via https://testnet.hsk.xyz; search the merchant PDF for "faucet" (no results).
+**Suggestion:** name one canonical testnet stablecoin for HSP and link a faucet next to it.
+
 ## What worked well
 - HSK Chain is plain EVM: Hardhat, viem and OpenZeppelin 5 worked unchanged.
 - The HSP trust model (zero custody, pinned adapter, subset rule) is clean, and it's exactly what a regulated relying party needs. Corridor's design follows it directly.

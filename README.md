@@ -85,7 +85,7 @@ With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HS
 - **Testnet only so far.** All three cases ran on HSK testnet (chain 133) on 29 Nov. Mainnet (required to claim prizes) is planned once selected as a demo team; the deploy, fund and status scripts are the same for both networks.
 - **On testnet the settlement token is "Corridor Test USDC" (tUSDC)**, a mintable test token, until the HSP sandbox faucet provides testnet USDC. It's labelled in the console and the deployment file; the demo log prints amounts as "USDC". Mainnet uses real USDC.e.
 - **tUSDC source isn't verified on the explorer**: its inputs exceed the testnet explorer's request-size limit (feedback #9). Registry, Escrow and EvidenceAnchor are verified.
-- **HSP runs on the local protocol simulator** until the organisers share the SDK and sandbox. The simulator follows the official guide's wire objects, subset rule and outcome classes, and is labelled `local-simulator` everywhere. `agent/src/hsp/coordinator.ts` targets the real SDK, but its field mapping is UNVERIFIED until the SDK is available. Sandbox access was requested from the organisers by email (hsp_hackathon, 29 Nov) and in the hackathon Telegram; no credentials had arrived at submission time. HashKey's official sandbox USDC on testnet (`0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6`, "USD Coin", 6 decimals, checked on chain 30 Nov) is the planned replacement for tUSDC.
+- **HSP runs on the local protocol simulator** until the organisers share the SDK and sandbox. The simulator follows the official guide's wire objects, subset rule and outcome classes, and is labelled `local-simulator` everywhere. `agent/src/hsp/coordinator.ts` targets the real SDK, but its field mapping is UNVERIFIED until the SDK is available. Sandbox access was requested from the organisers by email (hsp_hackathon, 29 Nov) and in the hackathon Telegram; no credentials had arrived at submission time. The HashKey merchant docs list testnet USDC as `0x79AEc4EeA31D50792F61D1Ca0733C18c89524C9e` (6 decimals; checked on chain 30 Nov), which is the planned replacement for tUSDC once the deployer holds some.
 - **HSP is documented on testnet only**, so mainnet escrow and testnet HSP are linked by a **trusted relayer** that anchors the ACCEPTed receipt hash.
 - **Simulated:** KRW collection, HKD payout (FPS), FX rates, operator licences. **Modelled:** the Travel-Rule packet (IVMS101-style) and the Korean FX-report record (the official schema isn't public).
 - **Demo sanctions watch-list.** Production screening comes from the HSP issuer and the operator's provider.
@@ -96,7 +96,7 @@ With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HS
 [`evidence/`](evidence/): phase reports, test logs (10/10 contracts, 11/11 agent), the full local and testnet demo logs, the testnet deployment report and console screenshots.
 
 ## Feedback for HashKey
-See [feedback.md](feedback.md): 11 findings ranked by severity, verified against mainnet and the HSP docs source.
+See [feedback.md](feedback.md): 12 findings ranked by severity, verified against mainnet and the HSP docs source.
 
 ## Repository
 | Path | What |
