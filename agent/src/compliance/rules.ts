@@ -74,7 +74,7 @@ export function detectStructuring(req: TransferRequest, history: HistoryEntry[])
 
 // DEMO watch-list. Production screening comes from the HSP issuer's `attests:sanctions`
 // attestation and the operator's licensed screening provider.
-const WATCHLIST = ["KIM JONG CHOL", "OCEAN STAR SHIPPING LTD", "LAZARUS TRADING", "GOLDEN TRIANGLE LOGISTICS"];
+export const WATCHLIST = ["KIM JONG CHOL", "OCEAN STAR SHIPPING LTD", "LAZARUS TRADING", "GOLDEN TRIANGLE LOGISTICS"];
 
 const normalizeName = (s: string) => s.toUpperCase().replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
 

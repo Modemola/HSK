@@ -24,12 +24,12 @@
 - [x] Testnet proof page live on GitHub Pages (https://modemola.github.io/hsk/proof/), checked in a private window on 1 Dec
 - [x] One link or command for the core feature without setup
 - [ ] Demo video ≤ 5 min, following `docs/PITCH.md`, opening a mainnet tx on Blockscout
-- [ ] Reproduce commands tested on a fresh clone
+- [x] Reproduce commands tested on a fresh clone (30 Nov, evidence/phase4-report.md)
 
 ## Fit with the brief (hack.md)
 - [x] Agent Payments & A2A: payment agent takes the receiving agent's terms (signed quote) → HSP mandate → signature → HSP verification → on-chain settlement
 - [x] "Completeness": three end-to-end cases including failure paths
-- [x] "Technical maturity": 21 tests, typed agent code, evidence anchoring
+- [x] "Technical maturity": 24 tests, typed agent code, evidence anchoring
 - [x] "Innovation": compliance-carrying A2A settlement, pre-payment attestation filter, structuring detection
 - [ ] "Official products bonus": real HSP Coordinator run (pending SDK)
 - [ ] "Must deploy on mainnet": contracts on 177

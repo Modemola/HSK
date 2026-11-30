@@ -9,6 +9,7 @@ Phase reports, logs and screenshots. Nothing here is hand-written output: logs a
 | 1 · contracts | [phase1-contracts.md](phase1-contracts.md) | ✅ 10/10 tests |
 | 2 · end-to-end flow | [phase2-flow.md](phase2-flow.md) | ✅ local chain and HSK testnet; mainnet run pending |
 | 3 · console | [phase3-console.md](phase3-console.md) | ✅ |
+| 4 · proof page, fresh clone | [phase4-report.md](phase4-report.md) | ✅ story + Try-it, 390/1400 px checked, fresh clone passes |
 
 Logs: [contracts-tests.log](contracts-tests.log) · [agent-tests.log](agent-tests.log) · [local-demo.log](local-demo.log) · [testnet-demo.log](testnet-demo.log) · [testnet-verify.log](testnet-verify.log)
 

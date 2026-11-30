@@ -10,7 +10,7 @@
 
 **Live proof page:** [https://modemola.github.io/hsk/proof/](https://modemola.github.io/hsk/proof/) ([source](docs/proof/index.html)) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain testnet (133) now; mainnet (177) on demo-team selection
 
-**Fastest way to judge this:** [open the proof page](https://modemola.github.io/hsk/proof/) and press **Re-verify against HSK Chain**: your browser re-hashes each evidence pack and checks its anchor on HSK testnet. No wallet, no server. Or run `cd agent && npm install && npm run demo` (no keys needed).
+**Fastest way to judge this:** [open the proof page](https://modemola.github.io/hsk/proof/) and read the three-step story at the top (allowed → blocked split → refund, each linked to its testnet transaction), then press **Re-verify against HSK Chain**: your browser re-hashes the evidence pack and checks its anchor on HSK testnet. No wallet, no server. The **Try the compliance rules** panel runs the same deterministic rules on your own input, locally in the browser (not on chain). Or run `cd agent && npm install && npm run demo` (no keys needed).
 
 ---
 
@@ -55,10 +55,11 @@ Operator wallets (derived from the deployer key, see `contracts/scripts/wallets.
 ```bash
 # no keys, no wallet: local chain + HSP local simulator
 cd contracts && npm install && npx hardhat test        # 10 tests
-cd ../agent && npm install && npm test                  # 11 tests
-npm run demo                                            # 3 cases end to end
+cd ../agent && npm install && npm test                  # 14 tests
+npx tsc --noEmit                                        # typecheck
+npm run demo                                            # 3 scenarios, 5 cases end to end (starts its own local chain)
 npm run console                                         # http://localhost:4177
-npm run snapshot                                        # rebuild docs/proof/index.html
+npm run snapshot                                        # local run → .corridor-data/proof-local.html
 ```
 
 On HSK testnet (free: claim testnet HSK for the deployer at the HashKey faucet), with `DEPLOYER_PRIVATE_KEY` set:
@@ -79,6 +80,8 @@ npx hardhat run scripts/fund.js   --network hashkeyMainnet   # gas + USDC.e to o
 cd ../agent && CORRIDOR_NETWORK=mainnet CORRIDOR_SLA_SECONDS=90 npm run demo && npm run snapshot
 ```
 
+`npm run snapshot` only replaces `docs/proof/index.html` for an HSK Chain run (testnet or mainnet); a local-chain run writes `.corridor-data/proof-local.html`, so the published proof can't be overwritten by accident. These commands were run on a fresh clone on 30 Nov ([evidence/phase4-report.md](evidence/phase4-report.md)).
+
 With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HSP_COORDINATOR_URL`, `HSP_API_KEY`, `HSP_ISSUER_URL`, `HSP_PRIVATE_KEY`, `HSP_ADAPTER_ADDRESS` and `HSP_TRUSTED_ISSUERS` (see `.env.example`). The agent switches from the simulator automatically.
 
 ## Known limits
@@ -90,10 +93,11 @@ With the organisers' HSP sandbox: install `@hsp/sdk` from their repo and set `HS
 - **Simulated:** KRW collection, HKD payout (FPS), FX rates, operator licences. **Modelled:** the Travel-Rule packet (IVMS101-style) and the Korean FX-report record (the official schema isn't public).
 - **Demo sanctions watch-list.** Production screening comes from the HSP issuer and the operator's provider.
 - **Memo analysis uses a keyword heuristic** unless `ANTHROPIC_API_KEY` is set. The console shows which ran for each case.
+- **The proof page's "Try the compliance rules" panel is a browser port**, not the agent itself: it runs the deterministic rules and the keyword heuristic locally (no Claude, no chain, nothing recorded), uses a fixed demo beneficiary and assumes the sender's KYC data is on file unless unticked. `agent/test/browser-rules.test.ts` runs the page's port and requires results identical to `ComplianceAgent`.
 - Not audited.
 
 ## Evidence
-[`evidence/`](evidence/): phase reports, test logs (10/10 contracts, 11/11 agent), the full local and testnet demo logs, the testnet deployment report and console screenshots.
+[`evidence/`](evidence/): phase reports, test logs (10/10 contracts, 14/14 agent), the full local and testnet demo logs, the testnet deployment report and console screenshots.
 
 ## Feedback for HashKey
 See [feedback.md](feedback.md): 12 findings ranked by severity, verified against mainnet and the HSP docs source.

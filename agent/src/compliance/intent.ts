@@ -82,7 +82,7 @@ async function analyzeWithClaude(c: Anthropic, req: TransferRequest, ruleFinding
   return { source: "llm", ...response.parsed_output };
 }
 
-const EVASION_PATTERNS: [RegExp, string][] = [
+export const EVASION_PATTERNS: [RegExp, string][] = [
   [/split|in (two|three|parts)|separate (payments|transfers)|break (it )?up/i, "states intent to split the payment"],
   [/under (the )?(limit|threshold)|below (the )?(limit|threshold)|avoid (the )?(report|limit|bank|kyc)/i, "states intent to stay under a reporting limit"],
   [/나눠|나누어|분할/, "나눠서 보내기 (split into parts)"],
@@ -91,7 +91,7 @@ const EVASION_PATTERNS: [RegExp, string][] = [
   [/on behalf of|for my friend|대신/i, "third-party instruction"],
 ];
 
-const PURPOSE_PATTERNS: [RegExp, string][] = [
+export const PURPOSE_PATTERNS: [RegExp, string][] = [
   [/invoice|inv[-\s]?\d|supplier|goods|order|PO\b|인보이스|대금|물품/i, "trade_goods_payment"],
   [/tuition|school|university|학비|등록금/i, "education"],
   [/mom|mother|dad|father|family|parents|엄마|어머니|가족|부모/i, "family_support"],

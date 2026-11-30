@@ -1,6 +1,8 @@
+[hardhat.config] DEPLOYER_PRIVATE_KEY is not a 32-byte private key; ignoring it.
+
 
   CorridorRegistry
-    ✔ registers operators and enforces roles (656ms)
+    ✔ registers operators and enforces roles (454ms)
     ✔ rejects duplicate, zero and unauthorised registrations
     ✔ only lets the escrow write outcomes and binds the escrow once
 
@@ -16,5 +18,5 @@
     ✔ anchors packs append-only and rejects duplicates and strangers
 
 
-  10 passing (806ms)
+  10 passing (580ms)
 

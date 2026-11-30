@@ -10,9 +10,14 @@ import { createRequire } from "node:module";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
 const dataDir = process.env.CORRIDOR_DATA_DIR ?? path.resolve(here, "..", "..", "..", ".corridor-data");
-const out = process.env.SNAPSHOT_OUT ?? path.resolve(here, "..", "..", "..", "docs", "proof", "index.html");
-
 const meta = JSON.parse(fs.readFileSync(path.join(dataDir, "meta.json"), "utf8"));
+// Only HSK Chain runs (testnet 133, mainnet 177) replace the published proof page. A local-chain
+// run writes next to its data instead, so `npm run demo && npm run snapshot` on a fresh clone can't
+// overwrite the recorded testnet proof with local-chain hashes.
+const isHskChain = meta.chainId === 133 || meta.chainId === 177;
+const out =
+  process.env.SNAPSHOT_OUT ??
+  (isHskChain ? path.resolve(here, "..", "..", "..", "docs", "proof", "index.html") : path.join(dataDir, "proof-local.html"));
 const events = fs.readFileSync(path.join(dataDir, "events.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const packs: Record<string, string> = {};
 for (const e of events) {

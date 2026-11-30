@@ -33,11 +33,14 @@
     footer table td:first-child { white-space: normal; }
     .timeline li { grid-template-columns: 1fr; gap: 0; }
     .detail { padding: 14px; }
+    .story, .tryit { padding-left: 16px; padding-right: 16px; }
+    .timeline a { display: inline-flex; align-items: center; min-height: 44px; }
+    .snapnote { width: calc(100% - 32px); }
   }
   .detail, .panel { min-width: 0; overflow-wrap: anywhere; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
   .cases { padding: 6px; align-self: start; }
-  .case { padding: 10px 12px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+  .case { min-height: 44px; padding: 10px 12px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
   .case:hover { background: var(--bg); }
   .case.active { border-color: var(--accent); }
   .case .id { font-family: var(--mono); font-size: 12px; color: var(--muted); }
@@ -60,8 +63,34 @@
   .mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  button { font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-  button.secondary { background: transparent; color: var(--accent); }
+  button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button.neutral { background: var(--panel); color: var(--ink); border-color: var(--line); }
+  button.neutral:hover { background: var(--bg); }
+  button.copy { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 12px; background: transparent; color: var(--muted); border-color: var(--line); }
+  .hash { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; }
+  .hash .mono { word-break: normal; white-space: nowrap; }
+  .muted { color: var(--muted); }
+  /* Guided story */
+  .story { max-width: 1400px; margin: 12px auto 0; padding: 0 20px; }
+  .story .panel { padding: 16px 18px; }
+  .story h2 { margin-bottom: 2px; }
+  .steps { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .step { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .step .n { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .step .sum { color: var(--muted); font-size: 13px; }
+  .step .acts { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: auto; padding-top: 4px; }
+  .step .acts a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Try it */
+  .tryit { max-width: 1400px; margin: 0 auto; padding: 0 20px 16px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; }
+  .form { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 10px 12px; }
+  .form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+  .form .wide { grid-column: 1 / -1; }
+  .form input[type=text], .form input[type=number] { font: inherit; font-size: 16px; min-height: 44px; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); width: 100%; }
+  .form .check { flex-direction: row; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); }
+  .form .check input { width: 20px; height: 20px; }
+  .form .row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+  .linkbtn { min-height: 44px; background: none; border: none; color: var(--muted); padding: 0 4px; text-decoration: underline; }
   .verify { margin-top: 8px; padding: 10px; border-radius: 8px; background: var(--bg); }
   .narr { padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--bg); border-radius: 0 8px 8px 0; }
   pre { background: var(--bg); padding: 10px; border-radius: 8px; overflow: auto; max-height: 360px; font-size: 12px; }
@@ -69,6 +98,9 @@
   footer { max-width: 1400px; margin: 0 auto; padding: 0 20px 28px; }
   .snapnote { max-width: 1400px; margin: 12px auto 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--ink); width: calc(100% - 40px); }
   footer table td:first-child { width: 40%; }
+  @media (max-width: 860px) {
+    .steps, .form { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 </head>
 <body>
@@ -76,10 +108,33 @@
   <h1>Corridor <small>Compliance console · KR→HK settlement on HSK Chain</small></h1>
   <div class="badges" id="badges"></div>
 </header>
+<section class="story" id="story" hidden></section>
 <main>
   <section class="panel cases" id="cases"><div class="empty">Waiting for agent activity…<br/>Run <code>npm run demo</code>.</div></section>
   <section class="panel detail" id="detail"><div class="empty">Select a case.</div></section>
 </main>
+<section class="tryit" aria-labelledby="tryTitle">
+  <div class="panel detail">
+    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
+      <div><h2 id="tryTitle">Try the compliance rules</h2>
+      <div class="muted">The same deterministic rules as <code>agent/src/compliance/rules.ts</code> plus the keyword memo heuristic from <code>intent.ts</code>, ported to browser JS. Claude is not called here and nothing is sent anywhere.</div></div>
+      <span class="badge warn">Runs locally in your browser · not on chain</span>
+    </div>
+    <div class="presets" id="presets"></div>
+    <form class="form" id="tryForm" autocomplete="off">
+      <label>Sender name<input type="text" id="trySender" required maxlength="80" /></label>
+      <label>Amount (KRW)<input type="number" id="tryAmount" required min="1" step="1" inputmode="numeric" /></label>
+      <label class="wide">Memo (Korean or English)<input type="text" id="tryMemo" maxlength="200" /></label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="tryKyc" checked /> Sender's KYC data on file (account, address)</label>
+        <span class="muted">Beneficiary: Kowloon Parts Trading Ltd (HK), demo FX ₩176.5 = HK$1</span>
+      </div>
+      <div class="row"><button type="submit" class="neutral">Check transfer</button>
+        <span class="muted" id="tryHist"></span></div>
+    </form>
+    <div id="tryOut"></div>
+  </div>
+</section>
 <footer>
   <section class="panel detail">
     <h3 style="margin-top:0">What is real and what is simulated</h3>
@@ -88,12 +143,187 @@
       <tr><td>CorridorRegistry, CorridorEscrow, EvidenceAnchor</td><td id="contractsRow">Real contracts on HSK Chain</td></tr>
       <tr><td>HSP compliant payment, attestations, verifier</td><td id="hspRow">—</td></tr>
       <tr><td>Compliance rules (structuring, smurfing, Travel-Rule threshold, screening)</td><td>Real code; watch-list is a demo list</td></tr>
+      <tr><td>"Try the compliance rules" panel</td><td>Runs locally in your browser on a port of the same rules; not on chain, not recorded</td></tr>
       <tr><td>Memo intent analysis</td><td>Claude when an API key is set, otherwise keyword heuristic (shown per case)</td></tr>
       <tr><td>KRW collection, HKD payout (FPS), FX rates, operator licences</td><td>Simulated</td></tr>
       <tr><td>Travel-Rule packet, Korean FX-report record</td><td>Modelled on IVMS101 / BOK reporting items; official VA-transfer schema not yet public</td></tr>
     </table>
   </section>
 </footer>
+<script id="compliance-port">
+// Browser port of the Compliance Agent: agent/src/compliance/rules.ts (rules), agent.ts (decision)
+// and intent.ts heuristicIntent (keyword memo heuristic). No new logic lives here: the agent test
+// agent/test/browser-rules.test.ts runs this exact script and requires identical results.
+(function (root) {
+  "use strict";
+  const FX = { KRW_PER_HKD: 176.5, KRW_PER_USD: 1378.0 };
+  const toHkd = (krw) => krw / FX.KRW_PER_HKD;
+  const toUsd = (krw) => krw / FX.KRW_PER_USD;
+  const RULES = { travelRuleHkd: 8000, nearThresholdRatio: 0.85, windowSeconds: 72 * 3600, smurfOriginators: 3 };
+
+  function detectStructuring(req, history) {
+    const findings = [];
+    const since = req.createdAt - RULES.windowSeconds;
+    const recent = history.filter((h) => h.request.createdAt >= since && h.request.caseId !== req.caseId);
+    const near = (krw) => {
+      const hkd = toHkd(krw);
+      return hkd < RULES.travelRuleHkd && hkd >= RULES.travelRuleHkd * RULES.nearThresholdRatio;
+    };
+    const sameOriginator = recent.filter((h) => h.request.originator.id === req.originator.id);
+    const aggregateHkd = toHkd(req.amountKrw + sameOriginator.reduce((s, h) => s + h.request.amountKrw, 0));
+    const nearCount = [req, ...sameOriginator.map((h) => h.request)].filter((r) => near(r.amountKrw)).length;
+    if (near(req.amountKrw)) {
+      findings.push({
+        code: "NEAR_THRESHOLD",
+        severity: "medium",
+        detail: `HK$${toHkd(req.amountKrw).toFixed(0)} is within ${Math.round((1 - RULES.nearThresholdRatio) * 100)}% below the HK$${RULES.travelRuleHkd.toLocaleString()} Travel-Rule threshold`,
+      });
+    }
+    if (nearCount >= 2 && aggregateHkd >= RULES.travelRuleHkd && toHkd(req.amountKrw) < RULES.travelRuleHkd) {
+      findings.push({
+        code: "STRUCTURING_ORIGINATOR",
+        severity: "high",
+        detail: `${nearCount} near-threshold transfers from ${req.originator.name} within ${RULES.windowSeconds / 3600}h total HK$${aggregateHkd.toFixed(0)}, above the HK$${RULES.travelRuleHkd.toLocaleString()} threshold`,
+        relatedCaseIds: sameOriginator.map((h) => h.request.caseId),
+      });
+    }
+    const sameBeneficiary = recent.filter((h) => h.request.beneficiary.id === req.beneficiary.id);
+    const originators = new Set([req.originator.id, ...sameBeneficiary.map((h) => h.request.originator.id)]);
+    const benAggregateHkd = toHkd(req.amountKrw + sameBeneficiary.reduce((s, h) => s + h.request.amountKrw, 0));
+    if (originators.size >= RULES.smurfOriginators && benAggregateHkd >= RULES.travelRuleHkd) {
+      findings.push({
+        code: "STRUCTURING_BENEFICIARY",
+        severity: "high",
+        detail: `${originators.size} different senders paid ${req.beneficiary.name} HK$${benAggregateHkd.toFixed(0)} within ${RULES.windowSeconds / 3600}h, each below threshold`,
+        relatedCaseIds: sameBeneficiary.map((h) => h.request.caseId),
+      });
+    }
+    return { findings, aggregateHkd };
+  }
+
+  // DEMO watch-list (same as rules.ts).
+  const WATCHLIST = ["KIM JONG CHOL", "OCEAN STAR SHIPPING LTD", "LAZARUS TRADING", "GOLDEN TRIANGLE LOGISTICS"];
+  const normalizeName = (s) => s.toUpperCase().replace(/[^A-Z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+  function screenNames(parties) {
+    const out = [];
+    for (const p of parties) {
+      const tokens = new Set(normalizeName(p.name).split(" "));
+      const hit = WATCHLIST.find((w) => w.split(" ").every((t) => tokens.has(t)));
+      if (hit) out.push({ code: "SANCTIONS_NAME_MATCH", severity: "critical", detail: `${p.name} matches watch-list entry "${hit}"` });
+    }
+    return out;
+  }
+
+  function travelRuleGaps(req) {
+    const gaps = [];
+    const o = req.originator, b = req.beneficiary;
+    if (!o.name) gaps.push("originator.name");
+    if (!o.accountRef && !o.wallet) gaps.push("originator.accountRef");
+    if (!o.address && !o.dateOfBirth && !o.nationalIdRef) gaps.push("originator.address|dateOfBirth|nationalId");
+    if (!b.name) gaps.push("beneficiary.name");
+    if (!b.accountRef && !b.wallet) gaps.push("beneficiary.accountRef");
+    return gaps;
+  }
+
+  const EVASION_PATTERNS = [
+    [/split|in (two|three|parts)|separate (payments|transfers)|break (it )?up/i, "states intent to split the payment"],
+    [/under (the )?(limit|threshold)|below (the )?(limit|threshold)|avoid (the )?(report|limit|bank|kyc)/i, "states intent to stay under a reporting limit"],
+    [/나눠|나누어|분할/, "나눠서 보내기 (split into parts)"],
+    [/신고\s*(안|않|피)|한도\s*(이하|아래|안)|안 걸리/, "신고 회피 (avoid reporting)"],
+    [/cash|현금/i, "cash-origin funds mentioned"],
+    [/on behalf of|for my friend|대신/i, "third-party instruction"],
+  ];
+  const PURPOSE_PATTERNS = [
+    [/invoice|inv[-\s]?\d|supplier|goods|order|PO\b|인보이스|대금|물품/i, "trade_goods_payment"],
+    [/tuition|school|university|학비|등록금/i, "education"],
+    [/mom|mother|dad|father|family|parents|엄마|어머니|가족|부모/i, "family_support"],
+    [/salary|payroll|wage|급여|월급/i, "salary_or_payroll"],
+    [/service|consulting|fee|용역|수수료/i, "services_payment"],
+  ];
+  function heuristicIntent(req, ruleFindings) {
+    const text = `${req.memo} ${req.declaredPurpose ?? ""}`;
+    const evasionIndicators = EVASION_PATTERNS.filter(([re]) => re.test(text)).map(([, label]) => label);
+    const purposeCategory = PURPOSE_PATTERNS.find(([re]) => re.test(text))?.[1] ?? "unclear";
+    const structuring = ruleFindings.some((f) => f.code.startsWith("STRUCTURING"));
+    const evasionRisk =
+      evasionIndicators.length >= 2 || (structuring && evasionIndicators.length >= 1)
+        ? "high"
+        : evasionIndicators.length === 1 || structuring
+          ? "medium"
+          : "none";
+    const parts = [
+      `${req.originator.name} asked to send ₩${req.amountKrw.toLocaleString()} to ${req.beneficiary.name} (${req.beneficiary.country}), purpose read as ${purposeCategory.replaceAll("_", " ")}.`,
+    ];
+    if (evasionIndicators.length) parts.push(`The memo contains evasion indicators: ${evasionIndicators.join("; ")}.`);
+    if (structuring) parts.push("Linked recent transfers indicate structuring below the Travel-Rule threshold.");
+    return { source: "heuristic", purposeCategory, evasionIndicators, evasionRisk, narrative: parts.join(" ") };
+  }
+
+  /** ComplianceAgent.review (agent.ts) with the heuristic intent. Appends to `history` like the agent. */
+  function review(req, history) {
+    const findings = [];
+    findings.push(...screenNames([req.originator, req.beneficiary]));
+    const { findings: structuring, aggregateHkd } = detectStructuring(req, history);
+    findings.push(...structuring);
+    const amountHkd = toHkd(req.amountKrw);
+    const travelRuleRequired = amountHkd >= RULES.travelRuleHkd;
+    if (travelRuleRequired) {
+      const gaps = travelRuleGaps(req);
+      if (gaps.length) findings.push({ code: "TRAVEL_RULE_INCOMPLETE", severity: "high", detail: `missing ${gaps.join(", ")}` });
+    }
+    const intent = heuristicIntent(req, findings);
+    if (intent.evasionRisk === "high" || intent.evasionRisk === "medium") {
+      findings.push({
+        code: "INTENT_EVASION",
+        severity: intent.evasionRisk === "high" ? "high" : "medium",
+        detail: intent.evasionIndicators.join("; ") || "no memo indicators; risk raised by the linked-transfer pattern",
+      });
+    }
+    const has = (code) => findings.some((f) => f.code === code);
+    let decision, remediation;
+    if (has("SANCTIONS_NAME_MATCH")) {
+      decision = "BLOCK";
+      remediation = "Do not process. Escalate to the MLRO for sanctions review.";
+    } else if (has("STRUCTURING_ORIGINATOR") || has("STRUCTURING_BENEFICIARY")) {
+      decision = "BLOCK";
+      remediation =
+        "Refuse the split transfer. If the payment is legitimate, resubmit as one aggregated transfer with a full Travel-Rule packet; record an internal suspicious-activity note.";
+    } else if (intent.evasionRisk === "high") {
+      decision = "HOLD";
+      remediation = "Hold for manual review: the memo states intent to evade reporting.";
+    } else if (has("TRAVEL_RULE_INCOMPLETE")) {
+      decision = "HOLD";
+      remediation = "Collect the missing originator/beneficiary data before releasing.";
+    } else {
+      decision = travelRuleRequired ? "ALLOW_WITH_TRAVEL_RULE" : "ALLOW";
+    }
+    history.push({ request: req, decision });
+    return {
+      caseId: req.caseId, decision, findings,
+      amountHkd: Math.round(amountHkd * 100) / 100,
+      amountUsd: Math.round(toUsd(req.amountKrw) * 100) / 100,
+      travelRuleRequired,
+      aggregateHkdInWindow: Math.round(aggregateHkd * 100) / 100,
+      intent, remediation,
+    };
+  }
+
+  // UI glue (not compliance logic): build a TransferRequest from the "Try it" form.
+  const BENEFICIARY = { id: "try-ben-kowloon-parts", name: "Kowloon Parts Trading Ltd", country: "HK", accountRef: "HK-FPS-demo", institution: "demo payout bank" };
+  function buildRequest(input, caseId, createdAt) {
+    const originator = { id: "try-" + normalizeName(input.sender).toLowerCase().replace(/ /g, "-"), name: input.sender.trim(), country: "KR" };
+    if (input.kycOnFile) { originator.accountRef = "KR-demo-account"; originator.address = "on file (demo)"; }
+    return { caseId, createdAt, originator, beneficiary: { ...BENEFICIARY }, amountKrw: input.amountKrw, memo: input.memo };
+  }
+  const PRESETS = [
+    { label: "Normal invoice", sender: "Seoul Auto Parts Co.", amountKrw: 3000000, memo: "Invoice KPT-2026-118 — brake pads, 400 units", kycOnFile: true },
+    { label: "Near threshold", sender: "Nguyen Van An", amountKrw: 1394350, memo: "for family", kycOnFile: true },
+    { label: "Korean evasion memo", sender: "Park Min-jun", amountKrw: 1394350, memo: "신고 안 되게 세 번 나눠서 보내요", kycOnFile: true },
+  ];
+
+  root.CorridorRules = { FX, RULES, WATCHLIST, EVASION_PATTERNS, PURPOSE_PATTERNS, toHkd, toUsd, detectStructuring, screenNames, travelRuleGaps, heuristicIntent, review, buildRequest, PRESETS };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
 <script>
 // Data access: live server (/api/*) or a static snapshot embedded by snapshot.ts.
 const SNAP = window.__CORRIDOR_SNAPSHOT__ || null;
@@ -136,6 +366,21 @@ function caseStatus(evs) {
   if (evs.some((e) => e.type === "escrow.locked")) return STATUS["escrow.locked"];
   return ["PROCESSING", ""];
 }
+const short = (h) => (h && h.length > 22 ? `${h.slice(0, 10)}…${h.slice(-6)}` : h || "");
+// Truncated hash/address with a copy button (full value in the title and on the clipboard).
+const hashEl = (h) => `<span class="hash"><span class="mono" title="${esc(h)}">${esc(short(h))}</span><button type="button" class="copy" data-copy="${esc(h)}" aria-label="Copy ${esc(h)}">Copy</button></span>`;
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest && ev.target.closest("button.copy");
+  if (!b) return;
+  const text = b.dataset.copy;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try { const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); ok = document.execCommand("copy"); t.remove(); } catch (e2) { ok = false; }
+  }
+  b.textContent = ok ? "Copied" : "Copy failed";
+  setTimeout(() => { b.textContent = "Copy"; }, 1500);
+});
 const txLink = (h) => meta && meta.explorer ? `<a class="mono" target="_blank" rel="noopener" href="${meta.explorer}/tx/${h}">${h.slice(0, 10)}…${h.slice(-6)}</a>` : `<span class="mono">${h.slice(0, 10)}…</span>`;
 const time = (ms) => new Date(ms).toLocaleTimeString();
 
@@ -176,6 +421,69 @@ function renderBadges() {
     : "Local protocol simulator (same mandate/receipt/attestation model and subset rule; not HashKey's Coordinator)";
 }
 
+// Guided story: three real cases picked from the recorded events (nothing here is hard-coded).
+function renderStory() {
+  const el = $("#story");
+  const g = grouped();
+  const find = (pred) => [...g.entries()].find(([, evs]) => pred(evs));
+  const ev = (evs, type) => evs.find((e) => e.type === type);
+  const net = meta && meta.chainId === 177 ? "HSK Chain mainnet" : meta && meta.chainId === 133 ? "HSK testnet" : "the local chain";
+  const token = meta && meta.stablecoinIsTestToken ? "tUSDC (test token)" : "USDC.e";
+  const hspChip = meta && meta.hspBackend === "hsp-coordinator" ? '<span class="badge ok">HSP Coordinator</span>' : '<span class="badge warn">HSP: local protocol simulator</span>';
+  const steps = [];
+
+  const a = find((evs) => ev(evs, "escrow.released") && ev(evs, "hsp.paid"));
+  if (a) {
+    const [id, evs] = a;
+    const c = ev(evs, "compliance.reviewed"), rej = ev(evs, "payee.rejected"), sel = ev(evs, "quote.selected"),
+      ver = ev(evs, "hsp.verified"), lock = ev(evs, "escrow.locked"), rel = ev(evs, "escrow.released");
+    steps.push({ id, chip: '<span class="badge ok">SETTLED</span>', title: "A transfer is allowed, paid via HSP and settled on chain",
+      body: `Compliance: <b>${esc(c ? c.decision : "")}</b>. ${rej ? `${esc(rej.name)} was dropped before payment (no <code>${esc(rej.missing.join(", "))}</code>). ` : ""}` +
+        `${esc(sel ? sel.payoutName : "The payout operator")} was paid through an HSP compliant payment ${hspChip} and its own verifier returned <b>${esc(ver ? ver.outcome : "")}</b>. ` +
+        `The escrow ${lock ? `of ${Number(lock.amount) / 1e6} ${token} ` : ""}released on ${net}.`,
+      tx: rel.txHash, txLabel: "Escrow release tx" });
+  }
+
+  const blocked = [...g.entries()].filter(([, evs]) => { const c = ev(evs, "compliance.reviewed");
+    return c && c.decision === "BLOCK" && c.findings.some((f) => String(f).startsWith("STRUCTURING")); });
+  // Prefer the case whose memo itself states evasion intent; otherwise the first blocked split.
+  const b = blocked.find(([, evs]) => ev(evs, "compliance.reviewed").findings.some((f) => String(f).startsWith("INTENT_EVASION") && !String(f).includes("no memo indicators"))) || blocked[0];
+  if (b) {
+    const [id, evs] = b;
+    const c = ev(evs, "compliance.reviewed"), anc = ev(evs, "evidence.anchored");
+    const reason = c.findings.filter((f) => /^(STRUCTURING|INTENT_EVASION)/.test(String(f))).map((f) => `<div class="finding high">${esc(f)}</div>`).join("");
+    steps.push({ id, chip: '<span class="badge bad">BLOCKED</span>', title: "A split transfer is refused",
+      body: `The same sender sent HK$7,900-sized pieces under the HK$8,000 Travel-Rule threshold. The deterministic rules block it; no money moves, and the refusal itself is anchored as evidence.${reason}`,
+      tx: anc && anc.txHash, txLabel: "Evidence anchor tx" });
+  }
+
+  const r = find((evs) => ev(evs, "escrow.refunded"));
+  if (r) {
+    const [id, evs] = r;
+    const lock = ev(evs, "escrow.locked"), ref = ev(evs, "escrow.refunded");
+    steps.push({ id, chip: '<span class="badge warn">REFUNDED</span>', title: "A missed deadline refunds the sender",
+      body: `The payout operator did not confirm the HKD payout within the SLA, so the escrow ${lock ? `returned ${Number(lock.amount) / 1e6} ${token} ` : "refunded "}to the sender on ${net}. The HSP receipt stays on the record.`,
+      tx: ref.txHash, txLabel: "Refund tx" });
+  }
+
+  if (!steps.length) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="panel"><h2>Corridor in 60 seconds</h2>
+    <div class="muted">${SNAP ? "Three real cases from the recorded" : "Three cases from this"} run on ${net}. Each links to its transaction; open a case to see the full agent timeline and re-verify its evidence.</div>
+    <ol class="steps">${steps.map((st, i) => `<li class="step">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="n">Step ${i + 1} · ${esc(st.id)}</span>${st.chip}</div>
+      <b>${st.title}</b>
+      <div class="sum">${esc((ev(g.get(st.id), "case.received") || {}).summary || "")}</div>
+      <div>${st.body}</div>
+      <div class="acts">${st.tx && meta.explorer ? `<a target="_blank" rel="noopener" href="${meta.explorer}/tx/${st.tx}">${st.txLabel} ↗</a>` : ""}
+        <button type="button" class="neutral" data-open="${esc(st.id)}">Open case</button></div>
+    </li>`).join("")}</ol></div>`;
+  el.querySelectorAll("[data-open]").forEach((btn) => btn.onclick = async () => {
+    selected = btn.dataset.open; renderCases(); await renderDetail();
+    $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+
 function grouped() {
   const m = new Map();
   for (const e of events) { if (!m.has(e.caseId)) m.set(e.caseId, []); m.get(e.caseId).push(e); }
@@ -212,7 +520,7 @@ async function renderDetail() {
         <td>${sel ? '<span class="badge ok">selected</span>' : rej ? `<span class="badge bad">rejected: ${esc(rej.decision.missing.join(", "))}</span>` : ""}</td></tr>`;
     }).join("") + `</table>` : "";
   const hsp = pack && pack.hsp ? `<h3>HSP verification</h3><table>
-      <tr><td>Payment id (mandate hash)</td><td class="mono">${pack.hsp.paymentId}</td></tr>
+      <tr><td>Payment id (mandate hash)</td><td>${hashEl(pack.hsp.paymentId)}</td></tr>
       <tr><td>Backend</td><td>${esc(pack.hsp.backend)}</td></tr>
       <tr><td>Required</td><td class="mono">${esc((pack.hsp.verifierDecision?.required || pack.hsp.mandate.requiredCapabilities).join(", "))}</td></tr>
       <tr><td>Satisfied</td><td class="mono">${esc((pack.hsp.verifierDecision?.satisfied || []).join(", "))}</td></tr>
@@ -222,6 +530,9 @@ async function renderDetail() {
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>${esc(selected)}</h2>
       <div style="color:var(--muted)">${esc((evs.find((e) => e.type === "case.received") || {}).summary || "")}</div></div>
       <span class="badge ${cls}" style="align-self:flex-start">${label}</span></div>
+    ${last ? `<div class="verify" style="margin-top:12px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><b>Evidence pack</b> ${hashEl(last.packHash)}</div>
+      <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button id="verifyBtn">Re-verify against HSK Chain</button><button class="neutral" id="rawBtn">Show pack</button></div>
+      <div id="verifyOut"></div><pre id="raw" hidden></pre></div>` : ""}
     <div class="grid2"><div>
       <h3>Agent timeline</h3><ul class="timeline">${evs.map((e) => `<li><span class="t">${time(e.at)}</span><span>${describe(e)}</span></li>`).join("")}</ul>
       ${quotes}${hsp}
@@ -230,17 +541,14 @@ async function renderDetail() {
         ${c.findings.map((f) => `<div class="finding ${f.severity}"><code>${esc(f.code)}</code> ${esc(f.detail)}</div>`).join("") || '<div class="finding">No findings.</div>'}
         ${c.remediation ? `<div class="finding medium"><b>Action:</b> ${esc(c.remediation)}</div>` : ""}
         <h3>Analyst narrative <span class="badge">${esc(c.intent.source === "llm" ? "Claude" : "heuristic")}</span></h3><div class="narr">${esc(c.intent.narrative)}</div>` : ""}
-      ${last ? `<h3>Evidence pack</h3><div class="mono">${last.packHash}</div>
-        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="verifyBtn">Re-verify against HSK Chain</button><button class="secondary" id="rawBtn">Show pack</button></div>
-        <div id="verifyOut"></div><pre id="raw" hidden></pre>` : ""}
     </div></div>`;
   if (last) {
     $("#verifyBtn").onclick = async () => {
-      $("#verifyOut").innerHTML = '<div class="verify">Re-hashing pack and reading EvidenceAnchor…</div>';
+      $("#verifyOut").innerHTML = '<div style="margin-top:8px">Re-hashing pack and reading EvidenceAnchor…</div>';
       const v = await api.verify(last.packHash);
-      $("#verifyOut").innerHTML = `<div class="verify">
-        <div>${v.hashMatches ? "✅" : "❌"} keccak256(pack) recomputed: <span class="mono">${esc(v.recomputed)}</span></div>
-        <div>${v.anchored ? "✅ anchored on chain" : v.anchored === false ? "❌ not anchored" : "⚠️ not checked on chain here: " + esc(v.error)} · <span class="mono">EvidenceAnchor ${meta.deployment.evidenceAnchor.slice(0, 10)}…</span></div>
+      $("#verifyOut").innerHTML = `<div style="margin-top:8px" id="verifyResult" data-hash-matches="${v.hashMatches}" data-anchored="${v.anchored}">
+        <div>${v.hashMatches ? "✅ hash matches" : "❌ hash mismatch"}: keccak256(pack) recomputed ${hashEl(v.recomputed)}</div>
+        <div>${v.anchored ? "✅ anchored on chain" : v.anchored === false ? "❌ not anchored" : "⚠️ not checked on chain here: " + esc(v.error)} · EvidenceAnchor ${hashEl(meta.deployment.evidenceAnchor)}</div>
         ${v.anchored !== true && meta.explorer ? `<div>Check it yourself: the anchoring transaction ${txLink(last.txHash)} on the explorer logs <span class="mono">EvidenceAnchored(…, ${last.packHash.slice(0, 10)}…)</span>.</div>` : ""}</div>`;
     };
     $("#rawBtn").onclick = () => { const r = $("#raw"); r.hidden = !r.hidden; r.textContent = JSON.stringify(pack, null, 2); };
@@ -252,9 +560,41 @@ async function tick() {
     meta = await api.meta();
     events = await api.events();
     renderBadges();
-    if (events.length !== lastCount) { lastCount = events.length; renderCases(); await renderDetail(); }
+    if (events.length !== lastCount) { lastCount = events.length; renderStory(); renderCases(); await renderDetail(); }
   } catch (e) { /* server restarting */ }
 }
+// "Try it": runs the browser port of the compliance rules locally. Not on chain, not recorded.
+(function tryIt() {
+  const R = window.CorridorRules;
+  const history = [];
+  let n = 0;
+  const chip = { ALLOW: "ok", ALLOW_WITH_TRAVEL_RULE: "ok", HOLD: "warn", BLOCK: "bad" };
+  const histNote = () => { $("#tryHist").innerHTML = history.length
+    ? `Remembers ${history.length} check${history.length > 1 ? "s" : ""} on this page (72h window), so repeats can trigger structuring. <button type="button" class="linkbtn" id="tryClear">Clear</button>`
+    : "Check the same sender twice to see the structuring rule."; const c = $("#tryClear"); if (c) c.onclick = () => { history.length = 0; histNote(); }; };
+  function run() {
+    const input = { sender: $("#trySender").value, amountKrw: Math.round(Number($("#tryAmount").value)), memo: $("#tryMemo").value, kycOnFile: $("#tryKyc").checked };
+    if (!input.sender.trim() || !(input.amountKrw > 0)) { $("#tryOut").innerHTML = '<div class="finding medium">Enter a sender name and a positive KRW amount.</div>'; return; }
+    const req = R.buildRequest(input, `TRY-${++n}`, Math.floor(Date.now() / 1000));
+    const c = R.review(req, history);
+    $("#tryOut").innerHTML = `<div class="verify" style="margin-top:12px" id="tryResult" data-decision="${c.decision}">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="badge ${chip[c.decision]}" style="font-size:14px;font-weight:600">${c.decision}</span>
+        <span>₩${req.amountKrw.toLocaleString()} ≈ HK$${c.amountHkd.toLocaleString()} · Travel Rule ${c.travelRuleRequired ? "required" : "not required"} · window aggregate HK$${c.aggregateHkdInWindow.toLocaleString()}</span></div>
+      <div style="margin-top:8px">${c.findings.map((f) => `<div class="finding ${f.severity}"><code>${esc(f.code)}</code> ${esc(f.detail)}</div>`).join("") || '<div class="finding">No findings.</div>'}
+      ${c.remediation ? `<div class="finding medium"><b>Action:</b> ${esc(c.remediation)}</div>` : ""}</div>
+      <div class="narr" style="margin-top:8px"><span class="badge">keyword heuristic</span> ${esc(c.intent.narrative)}</div></div>`;
+    histNote();
+  }
+  $("#presets").innerHTML = R.PRESETS.map((p, i) => `<button type="button" class="neutral" data-preset="${i}">${esc(p.label)}</button>`).join("");
+  document.querySelectorAll("[data-preset]").forEach((b) => b.onclick = () => {
+    const p = R.PRESETS[Number(b.dataset.preset)];
+    $("#trySender").value = p.sender; $("#tryAmount").value = p.amountKrw; $("#tryMemo").value = p.memo; $("#tryKyc").checked = p.kycOnFile;
+    history.length = 0; run();
+  });
+  $("#tryForm").onsubmit = (e) => { e.preventDefault(); run(); };
+  histNote();
+})();
+
 tick();
 if (SNAP) {
   document.title = "Corridor Proof";

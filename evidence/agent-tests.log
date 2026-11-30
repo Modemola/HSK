@@ -1,13 +1,98 @@
-ok 1 - HSP verifier ACCEPTs a compliant payment with KYC + sanctions attestations
-ok 2 - HSP verifier returns POLICY when the payee lacks a sanctions attestation
-ok 3 - HSP verifier returns PERMANENT for a receipt from an unpinned adapter and a tampered amount
-ok 4 - HSP verifier (POLICY) ignores attestations from untrusted issuers
-ok 5 - compliance allows an ordinary below-threshold transfer
-ok 6 - compliance requires the Travel Rule above HK$8,000
-ok 7 - compliance blocks structuring: three HK$7,900 transfers within 72h
-ok 8 - compliance blocks smurfing: several senders paying one beneficiary
-ok 9 - compliance blocks a sanctions name match and holds incomplete Travel-Rule data
-ok 10 - intent heuristic reads Korean evasion phrasing
-ok 11 - canonical hashing is independent of key order
-# pass 11
+
+> test
+> node --import tsx --test test/*.test.ts
+
+TAP version 13
+# Subtest: browser port constants and patterns match rules.ts and intent.ts
+ok 1 - browser port constants and patterns match rules.ts and intent.ts
+  ---
+  duration_ms: 1.496007
+  type: 'test'
+  ...
+# Subtest: browser port agrees with ComplianceAgent on every Try-it preset
+ok 2 - browser port agrees with ComplianceAgent on every Try-it preset
+  ---
+  duration_ms: 15.64844
+  type: 'test'
+  ...
+# Subtest: browser port agrees on structuring, smurfing, sanctions and Travel-Rule gaps
+ok 3 - browser port agrees on structuring, smurfing, sanctions and Travel-Rule gaps
+  ---
+  duration_ms: 1.639501
+  type: 'test'
+  ...
+# Subtest: HSP verifier ACCEPTs a compliant payment with KYC + sanctions attestations
+ok 4 - HSP verifier ACCEPTs a compliant payment with KYC + sanctions attestations
+  ---
+  duration_ms: 62.74894
+  type: 'test'
+  ...
+# Subtest: HSP verifier returns POLICY when the payee lacks a sanctions attestation
+ok 5 - HSP verifier returns POLICY when the payee lacks a sanctions attestation
+  ---
+  duration_ms: 30.567296
+  type: 'test'
+  ...
+# Subtest: HSP verifier returns PERMANENT for a receipt from an unpinned adapter and a tampered amount
+ok 6 - HSP verifier returns PERMANENT for a receipt from an unpinned adapter and a tampered amount
+  ---
+  duration_ms: 34.304982
+  type: 'test'
+  ...
+# Subtest: HSP verifier (POLICY) ignores attestations from untrusted issuers
+ok 7 - HSP verifier (POLICY) ignores attestations from untrusted issuers
+  ---
+  duration_ms: 20.091383
+  type: 'test'
+  ...
+# Subtest: compliance allows an ordinary below-threshold transfer
+ok 8 - compliance allows an ordinary below-threshold transfer
+  ---
+  duration_ms: 13.707696
+  type: 'test'
+  ...
+# Subtest: compliance requires the Travel Rule above HK$8,000
+ok 9 - compliance requires the Travel Rule above HK$8,000
+  ---
+  duration_ms: 0.548869
+  type: 'test'
+  ...
+# Subtest: compliance blocks structuring: three HK$7,900 transfers within 72h
+ok 10 - compliance blocks structuring: three HK$7,900 transfers within 72h
+  ---
+  duration_ms: 0.703414
+  type: 'test'
+  ...
+# Subtest: compliance blocks smurfing: several senders paying one beneficiary
+ok 11 - compliance blocks smurfing: several senders paying one beneficiary
+  ---
+  duration_ms: 0.334683
+  type: 'test'
+  ...
+# Subtest: compliance blocks a sanctions name match and holds incomplete Travel-Rule data
+ok 12 - compliance blocks a sanctions name match and holds incomplete Travel-Rule data
+  ---
+  duration_ms: 0.367026
+  type: 'test'
+  ...
+# Subtest: intent heuristic reads Korean evasion phrasing
+ok 13 - intent heuristic reads Korean evasion phrasing
+  ---
+  duration_ms: 0.633632
+  type: 'test'
+  ...
+# Subtest: canonical hashing is independent of key order
+ok 14 - canonical hashing is independent of key order
+  ---
+  duration_ms: 0.251633
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
 # fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 761.128891
