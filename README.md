@@ -12,6 +12,14 @@
 
 **Fastest way to judge this:** [open the proof page](https://modemola.github.io/hsk/proof/) and read the three-step story at the top (allowed → blocked split → refund, each linked to its testnet transaction), then press **Re-verify against HSK Chain**: your browser re-hashes the evidence pack and checks its anchor on HSK testnet. No wallet, no server. The **Try the compliance rules** panel runs the same deterministic rules on your own input, locally in the browser (not on chain). Or run `cd agent && npm install && npm run demo` (no keys needed).
 
+## Try it in two minutes
+| Do this | You'll see |
+|---|---|
+| Open the [proof page](https://modemola.github.io/hsk/proof/) | Counts from the recorded testnet run, then three steps: a transfer settled through HSP, a split transfer blocked, a refund after a missed deadline. Each step links to its HSK testnet transaction |
+| Press **Open case** on step 2, then **Re-verify against HSK Chain** | Your browser re-hashes the evidence pack and asks `EvidenceAnchor` on HSK testnet, then explains in plain words what was checked and what it does not prove |
+| Press a preset in **Try the compliance rules** (try "Near threshold" twice) | ALLOW, ALLOW_WITH_TRAVEL_RULE, HOLD or BLOCK with the findings, computed locally by the same rules (not on chain) |
+| Read **What is real and what is simulated** at the bottom | Which layers are real contracts, which run on the HSP simulator, and which are simulated |
+
 ---
 
 ## The problem

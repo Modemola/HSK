@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Corridor: compliant agent-to-agent settlement for licensed Korea to Hong Kong remitters, with HSP compliance proofs and evidence anchored on HSK Chain." />
 <title>Corridor Console</title>
 <style>
   :root {
     --bg: #f6f7f9; --panel: #ffffff; --ink: #14181f; --muted: #5b6573; --line: #e3e7ed;
-    --accent: #1d5bd8; --ok: #13804b; --ok-bg: #e6f4ec; --bad: #b42318; --bad-bg: #fdecea;
-    --warn: #9a6700; --warn-bg: #fff4d6; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --accent: #1d5bd8; --on-accent: #ffffff; --ok: #0f7040; --ok-bg: #e6f4ec; --bad: #b42318; --bad-bg: #fdecea;
+    --warn: #855900; --warn-bg: #fff4d6; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) { --bg: #0e1116; --panel: #161b22; --ink: #e6edf3; --muted: #8b96a5; --line: #262d36;
-      --accent: #6ea8ff; --ok: #4ac26b; --ok-bg: #10301c; --bad: #ff7b72; --bad-bg: #3a1414; --warn: #e3b341; --warn-bg: #33270b; color-scheme: dark; }
+      --accent: #6ea8ff; --on-accent: #0e1116; --ok: #4ac26b; --ok-bg: #10301c; --bad: #ff7b72; --bad-bg: #3a1414; --warn: #e3b341; --warn-bg: #33270b; color-scheme: dark; }
   }
   :root[data-theme="dark"] { --bg: #0e1116; --panel: #161b22; --ink: #e6edf3; --muted: #8b96a5; --line: #262d36;
-      --accent: #6ea8ff; --ok: #4ac26b; --ok-bg: #10301c; --bad: #ff7b72; --bad-bg: #3a1414; --warn: #e3b341; --warn-bg: #33270b; color-scheme: dark; }
+      --accent: #6ea8ff; --on-accent: #0e1116; --ok: #4ac26b; --ok-bg: #10301c; --bad: #ff7b72; --bad-bg: #3a1414; --warn: #e3b341; --warn-bg: #33270b; color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
   header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -26,9 +27,9 @@
   .badge.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
   .badge.warn { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
   .badge.bad { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
-  main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
+  .layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; padding: 16px 20px; max-width: 1400px; margin: 0 auto; }
   @media (max-width: 860px) {
-    main { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 12px 16px; }
     footer { padding: 0 16px 24px; }
     footer table td:first-child { white-space: normal; }
     .timeline li { grid-template-columns: 1fr; gap: 0; }
@@ -63,7 +64,7 @@
   .mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
-  button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  button { font: inherit; min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
   button.neutral { background: var(--panel); color: var(--ink); border-color: var(--line); }
   button.neutral:hover { background: var(--bg); }
   button.copy { min-height: 44px; min-width: 44px; padding: 0 10px; font-size: 12px; background: transparent; color: var(--muted); border-color: var(--line); }
@@ -98,21 +99,34 @@
   footer { max-width: 1400px; margin: 0 auto; padding: 0 20px 28px; }
   .snapnote { max-width: 1400px; margin: 12px auto 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--ink); width: calc(100% - 40px); }
   footer table td:first-child { width: 40%; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: 8px; top: -60px; padding: 10px 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; z-index: 10; }
+  .skip:focus { top: 8px; }
+  .figs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 0; }
+  .figs div { display: flex; flex-direction: column; }
+  .figs dt { order: 2; color: var(--muted); font-size: 13px; }
+  .figs dd { order: 1; margin: 0; font-size: 26px; font-weight: 600; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .checks > div { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 4px 0; }
+  ol.what { margin: 0; padding-left: 20px; }
+  ol.what li { margin: 4px 0; }
   @media (max-width: 860px) {
     .steps, .form { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 </head>
 <body>
+<a class="skip" href="#story">Skip to the cases</a>
 <header>
   <h1>Corridor <small>Compliance console · KR→HK settlement on HSK Chain</small></h1>
   <div class="badges" id="badges"></div>
 </header>
-<section class="story" id="story" hidden></section>
 <main>
+<section class="story" id="story" aria-label="Corridor in 60 seconds" hidden></section>
+<div class="layout">
   <section class="panel cases" id="cases"><div class="empty">Waiting for agent activity…<br/>Run <code>npm run demo</code>.</div></section>
-  <section class="panel detail" id="detail"><div class="empty">Select a case.</div></section>
-</main>
+  <section class="panel detail" id="detail" aria-label="Case detail"><div class="empty">Select a case.</div></section>
+</div>
 <section class="tryit" aria-labelledby="tryTitle">
   <div class="panel detail">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start">
@@ -132,16 +146,17 @@
       <div class="row"><button type="submit" class="neutral">Check transfer</button>
         <span class="muted" id="tryHist"></span></div>
     </form>
-    <div id="tryOut"></div>
+    <div id="tryOut" aria-live="polite"></div>
   </div>
 </section>
+</main>
 <footer>
   <section class="panel detail">
     <h3 style="margin-top:0">What is real and what is simulated</h3>
     <table>
       <tr><th>Layer</th><th>Status</th></tr>
       <tr><td>CorridorRegistry, CorridorEscrow, EvidenceAnchor</td><td id="contractsRow">Real contracts on HSK Chain</td></tr>
-      <tr><td>HSP compliant payment, attestations, verifier</td><td id="hspRow">—</td></tr>
+      <tr><td>HSP compliant payment, attestations, verifier</td><td id="hspRow">Loading</td></tr>
       <tr><td>Compliance rules (structuring, smurfing, Travel-Rule threshold, screening)</td><td>Real code; watch-list is a demo list</td></tr>
       <tr><td>"Try the compliance rules" panel</td><td>Runs locally in your browser on a port of the same rules; not on chain, not recorded</td></tr>
       <tr><td>Memo intent analysis</td><td>Claude when an API key is set, otherwise keyword heuristic (shown per case)</td></tr>
@@ -389,7 +404,7 @@ function describe(e) {
     case "case.received": return esc(e.summary);
     case "compliance.reviewed": return `Compliance Agent: <b>${esc(e.decision)}</b> <span class="badge">${esc(e.intentSource)}</span>`;
     case "quotes.received": return `${e.quotes.length} quotes received from payout operators`;
-    case "payee.rejected": return `<span style="color:var(--bad)">✗ ${esc(e.name)}</span> excluded before payment: missing <code>${esc(e.missing.join(", "))}</code>`;
+    case "payee.rejected": return `<span style="color:var(--bad)">Excluded: ${esc(e.name)}</span>, before payment: missing <code>${esc(e.missing.join(", "))}</code>`;
     case "quote.selected": return `Selected <b>${esc(e.payoutName)}</b>`;
     case "hsp.paid": return `HSP compliant payment <span class="mono">${e.paymentId.slice(0, 14)}…</span> (${esc(e.backend)})`;
     case "hsp.verified": return `${esc(e.by)} verifier: <b style="color:${e.outcome === "ACCEPT" ? "var(--ok)" : "var(--bad)"}">${esc(e.outcome)}</b>`;
@@ -467,9 +482,20 @@ function renderStory() {
   }
 
   if (!steps.length) { el.hidden = true; return; }
+  // Figures: counted from the recorded events, each with its meaning.
+  const all = [...g.values()];
+  const count = (pred) => all.filter(pred).length;
+  const figs = [
+    [g.size, "transfers reviewed by the Compliance Agent"],
+    [count((evs) => ev(evs, "escrow.released")), "settled through HSP and the escrow"],
+    [count((evs) => (ev(evs, "compliance.reviewed") || {}).decision === "BLOCK"), "split transfers blocked before any money moved"],
+    [count((evs) => ev(evs, "escrow.refunded")), "refunded after a missed deadline"],
+    [events.filter((e) => e.type === "evidence.anchored").length, `evidence packs anchored on ${net}`],
+  ];
   el.hidden = false;
   el.innerHTML = `<div class="panel"><h2>Corridor in 60 seconds</h2>
     <div class="muted">${SNAP ? "Three real cases from the recorded" : "Three cases from this"} run on ${net}. Each links to its transaction; open a case to see the full agent timeline and re-verify its evidence.</div>
+    <dl class="figs">${figs.map(([n, label]) => `<div><dt>${esc(label)}</dt><dd>${n}</dd></div>`).join("")}</dl>
     <ol class="steps">${steps.map((st, i) => `<li class="step">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="n">Step ${i + 1} · ${esc(st.id)}</span>${st.chip}</div>
       <b>${st.title}</b>
@@ -480,7 +506,7 @@ function renderStory() {
     </li>`).join("")}</ol></div>`;
   el.querySelectorAll("[data-open]").forEach((btn) => btn.onclick = async () => {
     selected = btn.dataset.open; renderCases(); await renderDetail();
-    $("#detail").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("#detail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
 }
 
@@ -497,11 +523,15 @@ function renderCases() {
   $("#cases").innerHTML = [...g.entries()].map(([id, evs]) => {
     const [label, cls] = caseStatus(evs);
     const r = evs.find((e) => e.type === "case.received");
-    return `<div class="case ${id === selected ? "active" : ""}" data-id="${esc(id)}">
+    return `<div class="case ${id === selected ? "active" : ""}" data-id="${esc(id)}" role="button" tabindex="0" aria-pressed="${id === selected}">
       <div style="display:flex;justify-content:space-between;gap:8px"><span class="id">${esc(id)}</span><span class="badge ${cls}">${label}</span></div>
       <div class="sum">${esc(r ? r.summary : "")}</div></div>`;
   }).join("");
-  document.querySelectorAll(".case").forEach((el) => el.onclick = () => { selected = el.dataset.id; renderCases(); renderDetail(); });
+  document.querySelectorAll(".case").forEach((el) => {
+    const pick = () => { selected = el.dataset.id; renderCases(); renderDetail(); const again = document.querySelector(`.case[data-id="${CSS.escape(selected)}"]`); if (again) again.focus(); };
+    el.onclick = pick;
+    el.onkeydown = (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } };
+  });
 }
 
 async function renderDetail() {
@@ -512,7 +542,7 @@ async function renderDetail() {
   const pack = last ? await api.pack(last.packHash) : null;
   const c = pack ? pack.compliance : null;
   const [label, cls] = caseStatus(evs);
-  const quotes = pack && pack.quotes.length ? `<h3>Payout auction</h3><table><tr><th>Operator</th><th>Payout</th><th>Fee</th><th>ETA</th><th></th></tr>` +
+  const quotes = pack && pack.quotes.length ? `<h3>Payout auction</h3><table><tr><th>Operator</th><th>Payout</th><th>Fee</th><th>ETA</th><th><span class="sr">Result</span></th></tr>` +
     pack.quotes.map((q) => {
       const rej = pack.rejectedPayees.find((r) => r.payout === q.payout);
       const sel = pack.selectedQuote && pack.selectedQuote.quoteId === q.quoteId;
@@ -524,7 +554,7 @@ async function renderDetail() {
       <tr><td>Backend</td><td>${esc(pack.hsp.backend)}</td></tr>
       <tr><td>Required</td><td class="mono">${esc((pack.hsp.verifierDecision?.required || pack.hsp.mandate.requiredCapabilities).join(", "))}</td></tr>
       <tr><td>Satisfied</td><td class="mono">${esc((pack.hsp.verifierDecision?.satisfied || []).join(", "))}</td></tr>
-      <tr><td>Outcome</td><td><b>${esc(pack.hsp.verifierDecision?.outcomeClass || "—")}</b></td></tr>
+      <tr><td>Outcome</td><td><b>${esc(pack.hsp.verifierDecision?.outcomeClass || "not recorded")}</b></td></tr>
       <tr><td>Attestations</td><td>${pack.hsp.attestations.map((a) => `<div class="mono">${esc(a.capability)} → ${a.subject.slice(0, 10)}…</div>`).join("")}</td></tr></table>` : "";
   $("#detail").innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><h2>${esc(selected)}</h2>
@@ -532,7 +562,7 @@ async function renderDetail() {
       <span class="badge ${cls}" style="align-self:flex-start">${label}</span></div>
     ${last ? `<div class="verify" style="margin-top:12px"><div style="display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><b>Evidence pack</b> ${hashEl(last.packHash)}</div>
       <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap"><button id="verifyBtn">Re-verify against HSK Chain</button><button class="neutral" id="rawBtn">Show pack</button></div>
-      <div id="verifyOut"></div><pre id="raw" hidden></pre></div>` : ""}
+      <div id="verifyOut" aria-live="polite"></div><pre id="raw" hidden></pre></div>` : ""}
     <div class="grid2"><div>
       <h3>Agent timeline</h3><ul class="timeline">${evs.map((e) => `<li><span class="t">${time(e.at)}</span><span>${describe(e)}</span></li>`).join("")}</ul>
       ${quotes}${hsp}
@@ -546,10 +576,22 @@ async function renderDetail() {
     $("#verifyBtn").onclick = async () => {
       $("#verifyOut").innerHTML = '<div style="margin-top:8px">Re-hashing pack and reading EvidenceAnchor…</div>';
       const v = await api.verify(last.packHash);
+      const chipFor = (ok) => ok === true ? '<span class="badge ok">PASS</span>' : ok === false ? '<span class="badge bad">FAIL</span>' : '<span class="badge warn">NOT CHECKED</span>';
+      const net = meta.chainId === 177 ? "HSK Chain mainnet" : meta.chainId === 133 ? "HSK testnet" : "the local chain";
+      const who = SNAP ? "Your browser" : "The console server";
+      const rpcHost = SNAP && RPC[meta.chainId] ? new URL(RPC[meta.chainId]).host : "its configured RPC";
       $("#verifyOut").innerHTML = `<div style="margin-top:8px" id="verifyResult" data-hash-matches="${v.hashMatches}" data-anchored="${v.anchored}">
-        <div>${v.hashMatches ? "✅ hash matches" : "❌ hash mismatch"}: keccak256(pack) recomputed ${hashEl(v.recomputed)}</div>
-        <div>${v.anchored ? "✅ anchored on chain" : v.anchored === false ? "❌ not anchored" : "⚠️ not checked on chain here: " + esc(v.error)} · EvidenceAnchor ${hashEl(meta.deployment.evidenceAnchor)}</div>
-        ${v.anchored !== true && meta.explorer ? `<div>Check it yourself: the anchoring transaction ${txLink(last.txHash)} on the explorer logs <span class="mono">EvidenceAnchored(…, ${last.packHash.slice(0, 10)}…)</span>.</div>` : ""}</div>`;
+        <div class="checks">
+          <div>${chipFor(v.hashMatches)} Hash ${v.hashMatches ? "matches" : "does not match"}: keccak256 recomputed ${hashEl(v.recomputed)}</div>
+          <div>${chipFor(v.anchored)} ${v.anchored ? "Anchored on chain" : v.anchored === false ? "Not anchored" : "Not checked on chain here: " + esc(v.error)} · EvidenceAnchor ${hashEl(meta.deployment.evidenceAnchor)}</div>
+        </div>
+        <h3>What just happened</h3>
+        <ol class="what">
+          <li>${who} hashed the exact bytes of this evidence pack with keccak256${SNAP ? " (the bytes ship inside this page)" : ""}. The result ${v.hashMatches ? "equals" : "differs from"} the hash recorded when the case ran.</li>
+          <li>${v.anchored === null ? `The on-chain check could not run here (${esc(v.error)}).` : `It asked the EvidenceAnchor contract on ${net}, over ${esc(rpcHost)}, whether that hash is anchored. Answer: ${v.anchored ? "yes" : "no"}.`} The anchoring transaction is ${txLink(last.txHash)}.</li>
+          <li>${v.hashMatches && v.anchored ? "So this pack (compliance findings, auction, HSP mandate and receipt digests, Travel-Rule packet) has not changed since it was anchored. No wallet and no Corridor server were involved." : "Open the anchoring transaction on the explorer to compare the logged hash yourself."}</li>
+        </ol>
+        <div class="muted" style="margin-top:6px">What it does not prove: that the off-chain facts inside the pack are true. The FPS payout and FX rates are simulated${meta.hspBackend === "hsp-coordinator" ? "" : ", HSP ran on the local protocol simulator"} and the sanctions watch-list is a demo list.</div></div>`;
     };
     $("#rawBtn").onclick = () => { const r = $("#raw"); r.hidden = !r.hidden; r.textContent = JSON.stringify(pack, null, 2); };
   }
@@ -582,7 +624,8 @@ async function tick() {
         <span>₩${req.amountKrw.toLocaleString()} ≈ HK$${c.amountHkd.toLocaleString()} · Travel Rule ${c.travelRuleRequired ? "required" : "not required"} · window aggregate HK$${c.aggregateHkdInWindow.toLocaleString()}</span></div>
       <div style="margin-top:8px">${c.findings.map((f) => `<div class="finding ${f.severity}"><code>${esc(f.code)}</code> ${esc(f.detail)}</div>`).join("") || '<div class="finding">No findings.</div>'}
       ${c.remediation ? `<div class="finding medium"><b>Action:</b> ${esc(c.remediation)}</div>` : ""}</div>
-      <div class="narr" style="margin-top:8px"><span class="badge">keyword heuristic</span> ${esc(c.intent.narrative)}</div></div>`;
+      <div class="narr" style="margin-top:8px"><span class="badge">keyword heuristic</span> ${esc(c.intent.narrative)}</div>
+      <div class="muted" style="margin-top:8px">Read it fairly: this checks one transfer against the demo rules and the checks remembered on this page. The live agent also sees the operator's full transfer history, uses Claude for the memo when configured, and screens against the HSP issuer's sanctions attestation rather than this demo watch-list. Nothing here is sent or recorded.</div></div>`;
     histNote();
   }
   $("#presets").innerHTML = R.PRESETS.map((p, i) => `<button type="button" class="neutral" data-preset="${i}">${esc(p.label)}</button>`).join("");
@@ -601,7 +644,7 @@ if (SNAP) {
   const note = document.createElement("div");
   note.className = "snapnote";
   note.innerHTML = `Static snapshot of a recorded run (${esc(SNAP.meta.network)}, ${esc(SNAP.meta.startedAt)}). Press <b>Re-verify</b>: your browser re-hashes the evidence pack and queries HSK Chain directly. No wallet, no server.`;
-  document.querySelector("main").before(note);
+  document.querySelector(".layout").before(note);
 } else {
   setInterval(tick, 1500);
 }

@@ -44,6 +44,36 @@ Screenshots:
 - [proof-1400-reverify.png](screenshots/proof-1400-reverify.png)
 - [proof-1400-tryit.png](screenshots/proof-1400-tryit.png)
 
+## Interface pass (ideas from the hackathon starter playbook, 30 Nov)
+The pass took only the parts that fit `design.md`: no new fonts, no glass or motion effects, still one accent.
+- **Figures row:** counted from the recorded events: 5 transfers reviewed, 2 settled, 2 split transfers blocked, 1 refunded, 5 evidence packs anchored.
+- **"What just happened"** after Re-verify. It explains in plain words what was hashed, which contract was asked over which RPC, and the anchoring tx. It also says what the check does **not** prove: off-chain facts, simulated FPS/FX, the HSP simulator and the demo watch-list. Results show PASS / FAIL / NOT CHECKED chips instead of emoji, so colour is never the only signal.
+- **"Read it fairly" note** under each Try-it result.
+- **Accessibility:**
+  - the case list is reachable and selectable by keyboard (role=button, Enter/Space);
+  - visible focus ring and a skip link;
+  - `aria-live` on the Re-verify and Try-it results;
+  - landmarks (`main`, labelled sections);
+  - hidden header text for the auction table's status column;
+  - smooth scrolling is off under reduced motion;
+  - a meta description.
+- **Contrast fixes found by axe:**
+  - The light-mode status text was darkened slightly, same hues: amber `#9a6700`→`#855900`, green `#13804b`→`#0f7040`. Both were 4.4:1 on their chip backgrounds; 4.5:1 is needed.
+  - In dark mode the Re-verify button now uses dark text on the blue accent. White on `#6ea8ff` was 2.4:1.
+
+| Check (served over HTTP, Playwright Chromium) | Result |
+|---|---|
+| axe-core 4.10.2 (wcag2a, wcag2aa, wcag21aa, best-practice), light and dark × 390 and 1400 px, after Re-verify and a Try-it run | 0 violations in all four |
+| Keyboard only (1400 px) | First Tab stop is the skip link. Enter on case 201 selects it, and Enter on Re-verify gives hash match / anchored = true/true |
+| Console errors, horizontal overflow | none, 0 px |
+
+Screenshot: [proof-390-dark.png](screenshots/proof-390-dark.png). The other screenshots were retaken after this pass.
+
+Not adopted from the starter, with reasons:
+- The React/Vite site, glass and aurora effects, custom cursor and 3D cards conflict with design.md's restrained case-management look and with the single-file proof page.
+- The 90-second video format: the hackathon brief sets no limit, and docs/PITCH.md keeps its 5-minute script.
+- Lighthouse: not run.
+
 ## Fresh-clone test (README "Run it yourself")
 Cloned `main` at `575f754` into a temp directory and ran the README commands:
 | Command | Result |
