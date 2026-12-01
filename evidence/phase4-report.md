@@ -74,6 +74,34 @@ Not adopted from the starter, with reasons:
 - The 90-second video format: the hackathon brief sets no limit, and docs/PITCH.md keeps its 5-minute script.
 - Lighthouse: not run.
 
+## Motion pass (1 Dec): the starter's "first group", within design.md
+- **Re-verify ceremony:**
+  - The two real checks appear as a list with live states. Re-hash goes CHECKING → PASS/FAIL. Asking EvidenceAnchor goes WAITING → CHECKING → PASS / FAIL / NOT CHECKED.
+  - The steps advance when the real work finishes. The hash step reports as soon as keccak256 is computed; the chain step waits for the actual RPC answer. No delays are added.
+  - The button reads "Verifying…" and is disabled while it runs.
+  - A stamp then lands: "Verified on HSK testnet", or "Hash mismatch" / "Not anchored" / "Hash matches · chain not checked". After it comes "What just happened".
+- **Figures** count up once to the recorded values. The three story steps fade in on first render.
+- **Try-it** shows each rule group in turn with CLEAR / NOTE / FLAG and its findings, then the decision. The rules still run in one pass, so the pacing is presentation only, and the page says so: "The rules run in one pass; shown one by one for readability."
+- **Reduced motion:** all of the above is off. Figures show final values at once and the Try-it result appears immediately; 0 running animations.
+- **Colours:** no new colours or fonts. The stamp and chips use the existing ok/bad/warn tokens.
+
+| Check (Playwright Chromium, page served over HTTP) | Result |
+|---|---|
+| Mid-ceremony, with the RPC call held for 2 s | states `pass, working`; button disabled, "Verifying…" |
+| End of ceremony | states `pass, pass`; stamp "Verified on HSK testnet"; button re-enabled |
+| Figures after count-up (390 / 1400 px) | 5, 2, 2, 1, 5 (from events) |
+| Try-it presets, and near-threshold twice | ALLOW_WITH_TRAVEL_RULE, ALLOW, HOLD; BLOCK |
+| Reduced motion (390 px) | figures final immediately; Try-it result immediate; 0 running animations |
+| axe-core, light/dark × 390/1400 | 0 violations |
+| Keyboard only | unchanged: skip link first, Enter selects a case and runs Re-verify (true/true) |
+| Console errors, horizontal overflow | none, 0 px |
+
+Screenshots:
+- [proof-reverify-checking.png](screenshots/proof-reverify-checking.png)
+- [proof-reverify-stamp.png](screenshots/proof-reverify-stamp.png)
+
+The 390 px and 1400 px screenshots were retaken.
+
 ## Fresh-clone test (README "Run it yourself")
 Cloned `main` at `575f754` into a temp directory and ran the README commands:
 | Command | Result |

@@ -110,6 +110,25 @@
   .checks > div { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin: 4px 0; }
   ol.what { margin: 0; padding-left: 20px; }
   ol.what li { margin: 4px 0; }
+  /* Motion: one-off, explains a step; all of it is off under reduced motion. */
+  .ceremony { list-style: none; padding: 0; margin: 10px 0 0; }
+  .ceremony li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; transition: opacity .2s; }
+  .ceremony li[data-state="pending"] { opacity: .55; }
+  .ceremony li > .badge { min-width: 104px; text-align: center; flex: none; }
+  .ceremony li[data-state="working"] > .badge { animation: pulse 1s ease-in-out infinite; }
+  .ceremony li.enter { animation: rise .25s ease-out both; }
+  .ceremony .cer-detail { color: var(--muted); font-size: 13px; }
+  .stamp { display: inline-block; margin: 12px 0 4px; padding: 6px 14px; border: 2px solid currentColor; border-radius: 6px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transform: rotate(-2deg); animation: stamp .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .stamp.ok { color: var(--ok); background: var(--ok-bg); }
+  .stamp.bad { color: var(--bad); background: var(--bad-bg); }
+  .stamp.warn { color: var(--warn); background: var(--warn-bg); }
+  .steps.animate .step { animation: rise .4s ease-out both; }
+  .steps.animate .step:nth-child(2) { animation-delay: .08s; }
+  .steps.animate .step:nth-child(3) { animation-delay: .16s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 50% { opacity: .45; } }
+  @keyframes stamp { from { opacity: 0; transform: rotate(-2deg) scale(1.8); } to { opacity: 1; transform: rotate(-2deg) scale(1); } }
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
   @media (max-width: 860px) {
     .steps, .form { grid-template-columns: minmax(0, 1fr); }
   }
@@ -357,12 +376,13 @@ const api = {
   meta: () => SNAP ? Promise.resolve(SNAP.meta) : fetch("/api/meta").then((r) => r.json()),
   events: () => SNAP ? Promise.resolve(SNAP.events) : fetch("/api/events").then((r) => r.json()),
   pack: (h) => SNAP ? Promise.resolve(SNAP.packs[h] ? JSON.parse(SNAP.packs[h]) : null) : fetch(`/api/packs/${h}`).then((r) => r.ok ? r.json() : null),
-  async verify(h) {
+  async verify(h, onHash) {
     if (!SNAP) return fetch(`/api/verify/${h}`).then((r) => r.json());
     // In-browser: re-hash the exact stored bytes, then ask EvidenceAnchor.isAnchored over public RPC.
     const raw = SNAP.packs[h];
     const recomputed = "0x" + keccak256(raw);
     const out = { expected: h, recomputed, hashMatches: recomputed === h, anchored: null, error: null };
+    if (onHash) onHash(out);
     const url = RPC[SNAP.meta.chainId];
     if (!url) { out.error = "local-chain snapshot: on-chain check is only available for HSK Chain runs"; return out; }
     try {
@@ -377,7 +397,8 @@ const api = {
 };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let meta = null, events = [], selected = null, lastCount = -1;
+let meta = null, events = [], selected = null, lastCount = -1, storyAnimated = false;
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const STATUS = {
   "escrow.released": ["SETTLED", "ok"], "escrow.refunded": ["REFUNDED", "warn"],
@@ -506,7 +527,7 @@ function renderStory() {
   el.innerHTML = `<div class="panel"><h2>Corridor in 60 seconds</h2>
     <div class="muted">${SNAP ? "Three real cases from the recorded" : "Three cases from this"} run on ${net}. Each links to its transaction; open a case to see the full agent timeline and re-verify its evidence.</div>
     <dl class="figs">${figs.map(([n, label]) => `<div><dt>${esc(label)}</dt><dd>${n}</dd></div>`).join("")}</dl>
-    <ol class="steps">${steps.map((st, i) => `<li class="step">
+    <ol class="steps${storyAnimated ? "" : " animate"}">${steps.map((st, i) => `<li class="step">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="n">Step ${i + 1} · ${esc(st.id)}</span>${st.chip}</div>
       <b>${st.title}</b>
       <div class="sum">${esc((ev(g.get(st.id), "case.received") || {}).summary || "")}</div>
@@ -514,6 +535,15 @@ function renderStory() {
       <div class="acts">${st.tx && meta.explorer ? `<a target="_blank" rel="noopener" href="${meta.explorer}/tx/${st.tx}">${st.txLabel} ↗</a>` : ""}
         <button type="button" class="neutral" data-open="${esc(st.id)}">Open case</button></div>
     </li>`).join("")}</ol></div>`;
+  if (!storyAnimated) {
+    storyAnimated = true;
+    // Count up to the recorded figures once; the final values are the real counts.
+    if (!reduceMotion()) el.querySelectorAll(".figs dd").forEach((dd) => {
+      const end = Number(dd.textContent), t0 = performance.now(), dur = 700;
+      const step = (t) => { const k = Math.min(1, (t - t0) / dur); dd.textContent = String(Math.round(end * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+      dd.textContent = "0"; requestAnimationFrame(step);
+    });
+  }
   el.querySelectorAll("[data-open]").forEach((btn) => btn.onclick = async () => {
     selected = btn.dataset.open; renderCases(); await renderDetail();
     $("#detail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
@@ -584,24 +614,46 @@ async function renderDetail() {
     </div></div>`;
   if (last) {
     $("#verifyBtn").onclick = async () => {
-      $("#verifyOut").innerHTML = '<div style="margin-top:8px">Re-hashing pack and reading EvidenceAnchor…</div>';
-      const v = await api.verify(last.packHash);
-      const chipFor = (ok) => ok === true ? '<span class="badge ok">PASS</span>' : ok === false ? '<span class="badge bad">FAIL</span>' : '<span class="badge warn">NOT CHECKED</span>';
+      const btn = $("#verifyBtn");
       const net = meta.chainId === 177 ? "HSK Chain mainnet" : meta.chainId === 133 ? "HSK testnet" : "the local chain";
       const who = SNAP ? "Your browser" : "The console server";
       const rpcHost = SNAP && RPC[meta.chainId] ? new URL(RPC[meta.chainId]).host : "its configured RPC";
-      $("#verifyOut").innerHTML = `<div style="margin-top:8px" id="verifyResult" data-hash-matches="${v.hashMatches}" data-anchored="${v.anchored}">
-        <div class="checks">
-          <div>${chipFor(v.hashMatches)} Hash ${v.hashMatches ? "matches" : "does not match"}: keccak256 recomputed ${hashEl(v.recomputed)}</div>
-          <div>${chipFor(v.anchored)} ${v.anchored ? "Anchored on chain" : v.anchored === false ? "Not anchored" : "Not checked on chain here: " + esc(v.error)} · EvidenceAnchor ${hashEl(meta.deployment.evidenceAnchor)}</div>
-        </div>
+      const CHIP = { pending: ["", "WAITING"], working: ["warn", "CHECKING"], pass: ["ok", "PASS"], fail: ["bad", "FAIL"], skip: ["warn", "NOT CHECKED"] };
+      const setStep = (id, state, detail) => {
+        const li = $(`#${id}`); if (!li) return;
+        li.dataset.state = state;
+        li.querySelector(".badge").className = `badge ${CHIP[state][0]}`;
+        li.querySelector(".badge").textContent = CHIP[state][1];
+        if (detail != null) li.querySelector(".cer-detail").innerHTML = detail;
+      };
+      btn.disabled = true; btn.textContent = "Verifying…";
+      $("#verifyOut").innerHTML = `<ol class="ceremony" id="verifyRun">
+        <li id="cer-hash" data-state="working"><span class="badge warn">CHECKING</span><div><b>Re-hash the evidence pack</b>
+          <div class="cer-detail">${who} computes keccak256 of the exact pack bytes${SNAP ? " shipped inside this page" : ""}.</div></div></li>
+        <li id="cer-chain" data-state="pending"><span class="badge">WAITING</span><div><b>Ask EvidenceAnchor on ${net}</b>
+          <div class="cer-detail">isAnchored(hash) on ${hashEl(meta.deployment.evidenceAnchor)} over ${esc(rpcHost)}.</div></div></li>
+      </ol>`;
+      const hashDone = (v) => {
+        setStep("cer-hash", v.hashMatches ? "pass" : "fail", `Recomputed ${hashEl(v.recomputed)}: ${v.hashMatches ? "equals" : "differs from"} the hash recorded when the case ran.`);
+        setStep("cer-chain", "working");
+      };
+      let v;
+      try { v = await api.verify(last.packHash, hashDone); }
+      catch (e) { v = { recomputed: "", hashMatches: false, anchored: null, error: e.message }; }
+      if ($("#cer-hash").dataset.state === "working") hashDone(v); // live server: both steps answer together
+      setStep("cer-chain", v.anchored === true ? "pass" : v.anchored === false ? "fail" : "skip",
+        v.anchored === null ? `Could not run here: ${esc(v.error)}.` : `Answer: ${v.anchored ? "anchored" : "not anchored"}. Anchoring transaction ${txLink(last.txHash)}.`);
+      const [stampCls, stampText] = !v.hashMatches ? ["bad", "Hash mismatch"] : v.anchored === true ? ["ok", `Verified on ${net}`] : v.anchored === false ? ["bad", "Not anchored"] : ["warn", "Hash matches · chain not checked"];
+      $("#verifyOut").insertAdjacentHTML("beforeend", `<div id="verifyResult" data-hash-matches="${v.hashMatches}" data-anchored="${v.anchored}">
+        <div class="stamp ${stampCls}" role="status">${stampText}</div>
         <h3>What just happened</h3>
         <ol class="what">
           <li>${who} hashed the exact bytes of this evidence pack with keccak256${SNAP ? " (the bytes ship inside this page)" : ""}. The result ${v.hashMatches ? "equals" : "differs from"} the hash recorded when the case ran.</li>
           <li>${v.anchored === null ? `The on-chain check could not run here (${esc(v.error)}).` : `It asked the EvidenceAnchor contract on ${net}, over ${esc(rpcHost)}, whether that hash is anchored. Answer: ${v.anchored ? "yes" : "no"}.`} The anchoring transaction is ${txLink(last.txHash)}.</li>
           <li>${v.hashMatches && v.anchored ? "So this pack (compliance findings, auction, HSP mandate and receipt digests, Travel-Rule packet) has not changed since it was anchored. No wallet and no Corridor server were involved." : "Open the anchoring transaction on the explorer to compare the logged hash yourself."}</li>
         </ol>
-        <div class="muted" style="margin-top:6px">What it does not prove: that the off-chain facts inside the pack are true. The FPS payout and FX rates are simulated${meta.hspBackend === "hsp-coordinator" ? "" : ", HSP ran on the local protocol simulator"} and the sanctions watch-list is a demo list.</div></div>`;
+        <div class="muted" style="margin-top:6px">What it does not prove: that the off-chain facts inside the pack are true. The FPS payout and FX rates are simulated${meta.hspBackend === "hsp-coordinator" ? "" : ", HSP ran on the local protocol simulator"} and the sanctions watch-list is a demo list.</div></div>`);
+      btn.disabled = false; btn.textContent = "Re-verify against HSK Chain";
     };
     $("#rawBtn").onclick = () => { const r = $("#raw"); r.hidden = !r.hidden; r.textContent = JSON.stringify(pack, null, 2); };
   }
@@ -627,15 +679,40 @@ async function tick() {
   function run() {
     const input = { sender: $("#trySender").value, amountKrw: Math.round(Number($("#tryAmount").value)), memo: $("#tryMemo").value, kycOnFile: $("#tryKyc").checked };
     if (!input.sender.trim() || !(input.amountKrw > 0)) { $("#tryOut").innerHTML = '<div class="finding medium">Enter a sender name and a positive KRW amount.</div>'; return; }
-    const req = R.buildRequest(input, `TRY-${++n}`, Math.floor(Date.now() / 1000));
-    const c = R.review(req, history);
-    $("#tryOut").innerHTML = `<div class="verify" style="margin-top:12px" id="tryResult" data-decision="${c.decision}">
+    const token = ++n;
+    const req = R.buildRequest(input, `TRY-${token}`, Math.floor(Date.now() / 1000));
+    const c = R.review(req, history); // computed in one pass; shown rule by rule below
+    const pick = (codes) => c.findings.filter((f) => codes.includes(f.code));
+    const verdict = (fs) => fs.some((f) => f.severity === "high" || f.severity === "critical") ? ["bad", "FLAG"] : fs.length ? ["warn", "NOTE"] : ["ok", "CLEAR"];
+    const rules = [
+      ["Sanctions screening (demo watch-list)", pick(["SANCTIONS_NAME_MATCH"]), "No watch-list match for sender or beneficiary."],
+      ["Structuring and smurfing (72h window)", pick(["NEAR_THRESHOLD", "STRUCTURING_ORIGINATOR", "STRUCTURING_BENEFICIARY"]), "Not near the threshold and no linked transfers."],
+      ["Travel Rule (HK$8,000 threshold)", pick(["TRAVEL_RULE_INCOMPLETE"]), c.travelRuleRequired ? "Required; originator and beneficiary data complete." : `HK$${c.amountHkd.toLocaleString()} is below the threshold.`],
+      ["Memo intent (keyword heuristic)", pick(["INTENT_EVASION"]), `No evasion indicators; purpose read as ${c.intent.purposeCategory.replaceAll("_", " ")}.`],
+    ];
+    $("#tryOut").dataset.run = String(token);
+    $("#tryOut").innerHTML = `<ol class="ceremony" id="tryRun"></ol><div class="muted" style="font-size:13px">The rules run in one pass; shown one by one for readability.</div>`;
+    const gap = reduceMotion() ? 0 : 180;
+    const finish = () => {
+      if (n !== token) return;
+      $("#tryOut").insertAdjacentHTML("beforeend", `<div class="verify" style="margin-top:12px" id="tryResult" data-run="${token}" data-decision="${c.decision}">
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="badge ${chip[c.decision]}" style="font-size:14px;font-weight:600">${c.decision}</span>
         <span>₩${req.amountKrw.toLocaleString()} ≈ HK$${c.amountHkd.toLocaleString()} · Travel Rule ${c.travelRuleRequired ? "required" : "not required"} · window aggregate HK$${c.aggregateHkdInWindow.toLocaleString()}</span></div>
       <div style="margin-top:8px">${c.findings.map((f) => `<div class="finding ${f.severity}"><code>${esc(f.code)}</code> ${esc(f.detail)}</div>`).join("") || '<div class="finding">No findings.</div>'}
       ${c.remediation ? `<div class="finding medium"><b>Action:</b> ${esc(c.remediation)}</div>` : ""}</div>
       <div class="narr" style="margin-top:8px"><span class="badge">keyword heuristic</span> ${esc(c.intent.narrative)}</div>
-      <div class="muted" style="margin-top:8px">Read it fairly: this checks one transfer against the demo rules and the checks remembered on this page. The live agent also sees the operator's full transfer history, uses Claude for the memo when configured, and screens against the HSP issuer's sanctions attestation rather than this demo watch-list. Nothing here is sent or recorded.</div></div>`;
+      <div class="muted" style="margin-top:8px">Read it fairly: this checks one transfer against the demo rules and the checks remembered on this page. The live agent also sees the operator's full transfer history, uses Claude for the memo when configured, and screens against the HSP issuer's sanctions attestation rather than this demo watch-list. Nothing here is sent or recorded.</div></div>`);
+    };
+    rules.forEach(([label, fs, clear], i) => {
+      const show = () => {
+        if (n !== token) return; // a newer check started
+        const [cls, word] = verdict(fs);
+        $("#tryRun").insertAdjacentHTML("beforeend", `<li class="enter" data-state="done"><span class="badge ${cls}">${word}</span><div><b>${esc(label)}</b>
+          <div class="cer-detail">${fs.length ? fs.map((f) => `${esc(f.code)}: ${esc(f.detail)}`).join("<br>") : esc(clear)}</div></div></li>`);
+        if (i === rules.length - 1) finish();
+      };
+      gap ? setTimeout(show, gap * (i + 1)) : show();
+    });
     histNote();
   }
   $("#presets").innerHTML = R.PRESETS.map((p, i) => `<button type="button" class="neutral" data-preset="${i}">${esc(p.label)}</button>`).join("");
