@@ -6,12 +6,13 @@ const { corridorWallets } = require("./wallets");
 
 const USDC = {
   hashkeyMainnet: "0x054ed45810DbBAb8B27668922D110669c9D88D0a",
-  hashkeyTestnet: "0x79AEc4EeA31D50792F61D1Ca0733C18c89524C9e",
+  hashkeyTestnet: "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+  hashkeyMainnetFork: "0x054ed45810DbBAb8B27668922D110669c9D88D0a",
 };
 
 async function main() {
   const w = corridorWallets(ethers.provider);
-  const gas = ethers.parseEther(process.env.GAS_PER_OPERATOR || (network.name === "hashkeyMainnet" ? "0.6" : "0.02"));
+  const gas = ethers.parseEther(process.env.GAS_PER_OPERATOR || (network.name.startsWith("hashkeyMainnet") ? "0.6" : "0.02"));
   const usdcTarget = ethers.parseUnits(process.env.SENDER_USDC || "4.5", 6);
   const fmt = (v) => ethers.formatEther(v);
 

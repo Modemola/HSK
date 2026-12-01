@@ -32,7 +32,7 @@
 - [x] "Technical maturity": 31 tests, typed agent code, evidence anchoring
 - [x] "Innovation": compliance-carrying A2A settlement, pre-payment attestation filter, structuring detection
 - [ ] "Official products bonus": real HSP run. The Coordinator SDK never arrived. The HashKey Merchant gateway client is built and tested (`npm run hsp:merchant`) and needs merchant credentials from HashKey ops to send
-- [ ] "Must deploy on mainnet": contracts on 177
+- [ ] "Must deploy on mainnet": contracts on 177 (rehearsed 1 Dec on a local fork of 177: `scripts/rehearse-mainnet-fork.sh`, evidence/mainnet-fork-report.md; needs a real deployer key and about 4 HSK + 1 USDC.e)
 
 ## Extra credit
 - [x] `feedback.md` ranked by severity

@@ -58,9 +58,15 @@ async function main() {
     await test.increaseTime({ seconds: Number(process.env.CORRIDOR_SLA_SECONDS ?? 3600) + 1 });
     await test.mine({ blocks: 1 });
   } else {
-    const wait = Number(process.env.CORRIDOR_SLA_SECONDS ?? 3600) + 5;
-    console.log(`  waiting ${wait}s for the SLA to lapse…`);
-    await new Promise((r) => setTimeout(r, wait * 1000));
+    // Wait on chain time, not the wall clock: the contract checks block.timestamp against the deadline.
+    const sla = Number(process.env.CORRIDOR_SLA_SECONDS ?? 3600);
+    const target = (await chain.now()) + BigInt(sla) + 2n;
+    console.log(`  waiting for chain time to pass the SLA (~${sla}s)…`);
+    const giveUp = Date.now() + (sla + 300) * 1000;
+    while ((await chain.now()) < target) {
+      if (Date.now() > giveUp) throw new Error("chain time did not advance past the SLA deadline (is the node producing blocks?)");
+      await new Promise((r) => setTimeout(r, 3000));
+    }
   }
   const r3 = await sender.refundExpired(s3.caseId);
   console.log(`  → ${r3.status}\n`);

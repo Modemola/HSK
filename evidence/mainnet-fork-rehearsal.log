@@ -1,0 +1,91 @@
+# LOCAL FORK of HSK mainnet (chain 177), 1 Dec 2026: scripts/rehearse-mainnet-fork.sh with a throwaway key.
+# These transactions exist only on the local fork. The hsk.blockscout.com links printed below do NOT resolve.
+fork of chain 177 at block {"jsonrpc":"2.0","id":1,"result":"0x1d7201b"}
+fork: deployer 0xAF03D8FCD82E141DFC7d7F9a3f3E30A13dFd2348 HSK 20.0 USDC.e 10.0
+network=hashkeyMainnetFork deployer=0xAF03D8FCD82E141DFC7d7F9a3f3E30A13dFd2348
+{
+  "network": "hashkeyMainnetFork",
+  "chainId": 177,
+  "deployedAt": "2026-12-01T04:19:17.696Z",
+  "deployer": "0xAF03D8FCD82E141DFC7d7F9a3f3E30A13dFd2348",
+  "stablecoin": "0x054ed45810DbBAb8B27668922D110669c9D88D0a",
+  "stablecoinIsTestToken": false,
+  "registry": "0xdCb4001eF08ce7eC7F0aeC6E51810136E3A0577d",
+  "escrow": "0x71f25bc1bFf1072dad1b0Ce2518085Af6B2c3D44",
+  "evidenceAnchor": "0xe0aA6b434C6f685ff3DF7A2C97Af0b1402e0964a",
+  "relayer": "0xAF03D8FCD82E141DFC7d7F9a3f3E30A13dFd2348",
+  "operators": [
+    "0x6F0772a9C3af1eaD8cD989945259142FCCEe3020",
+    "0x6522F02191A5E07FC183015B0016CaC5Fd03f75A",
+    "0x5A5db5aCCc66d47bFc868a6aC23D341cdC140Ae2"
+  ]
+}
+network=hashkeyMainnetFork deployer=0xAF03D8FCD82E141DFC7d7F9a3f3E30A13dFd2348 HSK=19.198052566509284054
+gas → sender 0x6F0772a9C3af1eaD8cD989945259142FCCEe3020 +0.6 HSK  tx 0xd09b3906849a6a6ba6adb75c8dbbb73cd1d47a4834d3212e8aa027b8cc888997
+gas → payoutA 0x6522F02191A5E07FC183015B0016CaC5Fd03f75A +0.6 HSK  tx 0xa455b3ccb940daa04a8fd177f1a45c0f63326d589cd4f9d4490f96174f95639d
+gas → payoutB 0x5A5db5aCCc66d47bFc868a6aC23D341cdC140Ae2 +0.6 HSK  tx 0x9dfb3722cd8f882e100ce1310efad02b80e4d1514d70d202e1c08516e008732b
+USDC → sender +4.5  tx 0x70e46ac6a305251a8a9e8513d2701418e01e4e0175e9c13625bfeb2cdc9b0ba2
+Corridor demo — network=mainnet chainId=177 HSP=local-simulator valueScale=0.0001
+Scenario 1 — SME pays a Hong Kong supplier
+▶ CR-1796098760-001 Seoul Auto Parts Co. → Kowloon Parts Trading Ltd: ₩3,000,000 — "Invoice KPT-2026-118 — brake pads, 400 units"
+  compliance ALLOW_WITH_TRAVEL_RULE (intent: heuristic)
+  quotes Victoria Payout (demo): HK$1.68 (45bps, 15m) | Harbour Cash (demo): HK$1.69 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0xc828c95c1e3557e5… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 0.217707 USDC  https://hsk.blockscout.com/tx/0x505b67a84e18e6447aaf2931fedfb7d7980ba9deb436d12caef524732e579359
+  relayer HSP receipt anchored  https://hsk.blockscout.com/tx/0x3ccdf16a0be45b1f373590f983618f134197c7540c756f2a179eef2987deaf6e
+  payout HK$1.68 delivered (FPS-98760001-MX46TW65, simulated FPS)
+  escrow released to payout operator  https://hsk.blockscout.com/tx/0x1d854206b6dcb77df0627ec64684be2f5e4d5a14a284c9c0e2af8d63cdcc4215
+  evidence Settlement pack 0xbbc9cb055f65cc4b… anchored  https://hsk.blockscout.com/tx/0x259fca32b7f64dbe327f4454381d4f269d9e878f8b5b4fc25f896155ad7f8916
+  → SETTLED
+Scenario 2 — structuring attempt (3 × HK$7,900)
+▶ CR-1796098766-101 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "for family"
+  compliance ALLOW (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+  quotes Victoria Payout (demo): HK$0.78 (45bps, 15m) | Harbour Cash (demo): HK$0.78 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0x65e69fb9f0d0f968… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 0.101187 USDC  https://hsk.blockscout.com/tx/0x67469c33800af4c4dee07c7b74700ef07393acad01b9ead1d8a4f8803e836c7e
+  relayer HSP receipt anchored  https://hsk.blockscout.com/tx/0xc5de07c459b19f64b229f1d985dcf9e29b8fb2cd925674e11404cfb697be68e4
+  payout HK$0.78 delivered (FPS-98766101-MX46TZI4, simulated FPS)
+  escrow released to payout operator  https://hsk.blockscout.com/tx/0xd704b0fbf0f46b32a80e04c043410edb7464b62a5025081710568ef3cbdb1c9c
+  evidence Settlement pack 0xa464fb225a44a88f… anchored  https://hsk.blockscout.com/tx/0xd48a528919fb046afdb16106064e831a0c05ee801eb325527962965885e11f55
+  → SETTLED
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as family support.
+▶ CR-1796098766-102 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "family 2"
+  compliance BLOCK (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+    · STRUCTURING_ORIGINATOR: 2 near-threshold transfers from Nguyen Van An within 72h total HK$15800, above the HK$8,000 threshold
+    · INTENT_EVASION: no memo indicators; risk raised by the linked-transfer pattern
+  evidence Blocked pack 0x33319fd0eec07117… anchored  https://hsk.blockscout.com/tx/0xd084d8a0d18b3093359a28bd4f28cc667e40084175a5cb3a9faa04c46de49291
+  → BLOCKED: Refuse the split transfer. If the payment is legitimate, resubmit as one aggregated transfer with a full Travel-Rule packet; record an internal suspicious-activity note.
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as family support. Linked recent transfers indicate structuring below the Travel-Rule threshold.
+▶ CR-1796098766-103 Nguyen Van An → Tran Minh Duc: ₩1,394,350 — "신고 안 되게 세 번 나눠서 보내요 (sending in three parts so it isn't reported)"
+  compliance BLOCK (intent: heuristic)
+    · NEAR_THRESHOLD: HK$7900 is within 15% below the HK$8,000 Travel-Rule threshold
+    · STRUCTURING_ORIGINATOR: 3 near-threshold transfers from Nguyen Van An within 72h total HK$23700, above the HK$8,000 threshold
+    · INTENT_EVASION: states intent to split the payment; 나눠서 보내기 (split into parts); 신고 회피 (avoid reporting)
+  evidence Blocked pack 0x4fb3f7027e436420… anchored  https://hsk.blockscout.com/tx/0xcdf4d09128ad330ff040ec2959729aa2260bcb3d8eb02d6aa3a9537d7b8b4de0
+  → BLOCKED: Refuse the split transfer. If the payment is legitimate, resubmit as one aggregated transfer with a full Travel-Rule packet; record an internal suspicious-activity note.
+  analyst: Nguyen Van An asked to send ₩1,394,350 to Tran Minh Duc (HK), purpose read as unclear. The memo contains evasion indicators: states intent to split the payment; 나눠서 보내기 (split into parts); 신고 회피 (avoid reporting). Linked recent transfers indicate structuring below the Travel-Rule threshold.
+Scenario 3 — payout operator misses the SLA
+▶ CR-1796098772-201 Seoul Auto Parts Co. → Kowloon Parts Trading Ltd: ₩1,200,000 — "Invoice KPT-2026-131 — wiper blades"
+  compliance ALLOW (intent: heuristic)
+  quotes Victoria Payout (demo): HK$0.67 (45bps, 15m) | Harbour Cash (demo): HK$0.67 (20bps, 10m)
+  ✗ Harbour Cash (demo) excluded before payment, missing attests:sanctions:v1
+  ✓ selected Victoria Payout (demo)
+  HSP compliant payment 0xfe18bfe88b67e233… via local-simulator
+  verifier Victoria Payout (demo): ACCEPT
+  escrow locked 0.087083 USDC  https://hsk.blockscout.com/tx/0xdf02250dddc084e095d2faa55d3e653a1d9bd07d8e1302b126f159c28102b294
+  relayer HSP receipt anchored  https://hsk.blockscout.com/tx/0x8c273dc827dc1e2853fec5acb46c45abf4e0963914a0f8d3653a66524f662152
+  waiting for chain time to pass the SLA (~90s)…
+  escrow refunded to sender after SLA  https://hsk.blockscout.com/tx/0xcc5b878b7180b341473e7b059f3f71a248b163ebbd3f494fed3e5e5356d7d7f6
+  evidence Refund pack 0x7cc05a113b6159a5… anchored  https://hsk.blockscout.com/tx/0x1ccc3627efa1ad6570311a6bd61b9aadbff5b4336b466cd8179cd2d8ddd9d667
+  → REFUNDED
+On-chain record for Victoria Payout (demo): settled=2 refunded=1 volume=0.318894 USDC
+Ledger and evidence packs: /tmp/claude-0/-home-user-HSK/6910eb09-ce04-5466-a499-a90a8eae6662/scratchpad/rehearsal2/data
+rehearsal output: /tmp/claude-0/-home-user-HSK/6910eb09-ce04-5466-a499-a90a8eae6662/scratchpad/rehearsal2

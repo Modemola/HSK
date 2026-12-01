@@ -40,6 +40,10 @@ module.exports = {
     settings: { optimizer: { enabled: true, runs: 500 }, evmVersion: "shanghai" },
   },
   networks: {
+    // Mainnet-fork rehearsal: FORK_CHAIN_ID=177 npx hardhat node --fork https://mainnet.hsk.xyz
+    // Interval mining keeps the fork's clock moving like a live chain (the SLA refund depends on it).
+    hardhat: process.env.FORK_CHAIN_ID ? { chainId: Number(process.env.FORK_CHAIN_ID), mining: { auto: true, interval: 2000 } } : {},
+    hashkeyMainnetFork: { url: process.env.FORK_RPC || "http://127.0.0.1:8545", chainId: 177, accounts },
     hashkeyTestnet: { url: process.env.HSK_TESTNET_RPC || "https://testnet.hsk.xyz", chainId: 133, accounts },
     hashkeyMainnet: { url: process.env.HSK_MAINNET_RPC || "https://mainnet.hsk.xyz", chainId: 177, accounts },
   },

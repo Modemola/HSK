@@ -121,7 +121,8 @@ export async function createWorld(network: NetworkName = (process.env.CORRIDOR_N
       { acct: accounts.payoutB, name: payoutNames[1]! },
     ]);
   } else {
-    const file = path.join(repoRoot, "contracts", "deployments", `${network === "mainnet" ? "hashkeyMainnet" : "hashkeyTestnet"}.json`);
+    // CORRIDOR_DEPLOYMENT_FILE points at another deployment, e.g. a local mainnet-fork rehearsal.
+    const file = process.env.CORRIDOR_DEPLOYMENT_FILE ?? path.join(repoRoot, "contracts", "deployments", `${network === "mainnet" ? "hashkeyMainnet" : "hashkeyTestnet"}.json`);
     deployment = JSON.parse(fs.readFileSync(file, "utf8"));
     // Explicit keys win; otherwise use the wallets derived from DEPLOYER_PRIVATE_KEY.
     const d = process.env.DEPLOYER_PRIVATE_KEY ? corridorAccounts() : null;

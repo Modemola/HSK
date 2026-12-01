@@ -10,3 +10,4 @@ dist/
 *.log
 .corridor-data/
 !evidence/*.log
+contracts/deployments/hashkeyMainnetFork.json

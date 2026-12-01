@@ -12,7 +12,8 @@ const { corridorWallets } = require("./wallets");
 // Stablecoins accepted by HSP on HashKey Chain (from the HashKey Merchant support matrix).
 const STABLECOIN = {
   hashkeyMainnet: "0x054ed45810DbBAb8B27668922D110669c9D88D0a", // USDC.e (EIP-3009), chain 177
-  hashkeyTestnet: "0x79AEc4EeA31D50792F61D1Ca0733C18c89524C9e", // USDC (EIP-3009), chain 133
+  hashkeyTestnet: "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6", // USDC (EIP-3009), chain 133, per HashKey Merchant onboarding.md (1 Dec)
+  hashkeyMainnetFork: "0x054ed45810DbBAb8B27668922D110669c9D88D0a", // local fork of chain 177: same USDC.e
 };
 
 const Role = { Sender: 1, Payout: 2 };
@@ -23,7 +24,7 @@ async function main() {
 
   // USE_TEST_TOKEN=1 deploys "Corridor Test USDC" (tUSDC) instead, e.g. on testnet before the
   // HSP faucet is available. Never used on mainnet.
-  const useTestToken = process.env.USE_TEST_TOKEN === "1" && network.name !== "hashkeyMainnet";
+  const useTestToken = process.env.USE_TEST_TOKEN === "1" && !network.name.startsWith("hashkeyMainnet");
   let tokenAddress = useTestToken ? undefined : process.env.STABLECOIN_ADDRESS || STABLECOIN[network.name];
   if (!tokenAddress) {
     const mock = await (await ethers.getContractFactory("MockUSDC")).deploy();
