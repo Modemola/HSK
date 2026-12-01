@@ -29,14 +29,14 @@
 ## Fit with the brief (hack.md)
 - [x] Agent Payments & A2A: payment agent takes the receiving agent's terms (signed quote) → HSP mandate → signature → HSP verification → on-chain settlement
 - [x] "Completeness": three end-to-end cases including failure paths
-- [x] "Technical maturity": 24 tests, typed agent code, evidence anchoring
+- [x] "Technical maturity": 31 tests, typed agent code, evidence anchoring
 - [x] "Innovation": compliance-carrying A2A settlement, pre-payment attestation filter, structuring detection
-- [ ] "Official products bonus": real HSP Coordinator run (pending SDK)
+- [ ] "Official products bonus": real HSP run. The Coordinator SDK never arrived. The HashKey Merchant gateway client is built and tested (`npm run hsp:merchant`) and needs merchant credentials from HashKey ops to send
 - [ ] "Must deploy on mainnet": contracts on 177
 
 ## Extra credit
 - [x] `feedback.md` ranked by severity
-- [ ] 3+ Build-in-Public posts tagging @HSKChain (drafts in `docs/build-in-public.md`)
+- [ ] 3+ Build-in-Public posts tagging @HSKChain (drafts refreshed 1 Dec in `docs/build-in-public.md`; 3-minute video shot list in `docs/DEMO-VIDEO.md`)
 - [x] Known limits section
 - [ ] Optional: publish `@corridor/hsp-verifier` (relying-party verifier) to npm
 

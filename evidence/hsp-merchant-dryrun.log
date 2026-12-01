@@ -1,0 +1,48 @@
+
+
+Cart Mandate contents (the receiving agent's terms):
+{
+  "id": "CR-1796085700-HSP",
+  "user_cart_confirmation_required": true,
+  "payment_request": {
+    "method_data": [
+      {
+        "supported_methods": "https://www.x402.org/",
+        "data": {
+          "x402Version": 2,
+          "network": "hashkey-testnet",
+          "chain_id": 133,
+          "contract_address": "0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6",
+          "pay_to": "0xd7A4e1088B237706dE5088fdc5F1024A38E5aC1B",
+          "coin": "USDC"
+        }
+      }
+    ],
+    "details": {
+      "id": "PAY-CR-1796085700-HSP",
+      "display_items": [
+        {
+          "label": "Corridor KR→HK payout CR-1796085700-HSP",
+          "amount": {
+            "currency": "USD",
+            "value": "1.00"
+          }
+        }
+      ],
+      "total": {
+        "label": "Total",
+        "amount": {
+          "currency": "USD",
+          "value": "1.00"
+        }
+      }
+    }
+  },
+  "cart_expiry": "2026-12-01T02:41:40Z",
+  "merchant_name": "Victoria Payout (demo)"
+}
+cart_hash eaf2601a84dff02ea4afd839993b8282953abe531b2aee9436000c50dcfca365
+merchant_authorization (throwaway key) header.claims: {"alg":"ES256K","typ":"JWT"} . {"iss":"Victoria Payout (demo)","sub":"Victoria Payout (demo)","aud":"HashkeyMerchant","iat":1796085700,"exp":1796089300,"jti":"JWT-1796085700-d7f13c8e8bb4","cart_hash":"eaf2601a84dff02ea4afd839993b8282953abe531b2aee9436000c50dcfca365"}
+HMAC message lines: ["POST","/api/v1/merchant/orders","","4b4f03fec5cb2023d6f5d300b6472edaebf0a4882ecbca6b839f035f0cb25cf6","1796085700","<nonce>"]
+
+Dry run: nothing sent. Add --send with credentials to create the order on the gateway.

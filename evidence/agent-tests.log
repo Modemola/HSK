@@ -6,93 +6,135 @@ TAP version 13
 # Subtest: browser port constants and patterns match rules.ts and intent.ts
 ok 1 - browser port constants and patterns match rules.ts and intent.ts
   ---
-  duration_ms: 1.496007
+  duration_ms: 6.072191
   type: 'test'
   ...
 # Subtest: browser port agrees with ComplianceAgent on every Try-it preset
 ok 2 - browser port agrees with ComplianceAgent on every Try-it preset
   ---
-  duration_ms: 15.64844
+  duration_ms: 18.299511
   type: 'test'
   ...
 # Subtest: browser port agrees on structuring, smurfing, sanctions and Travel-Rule gaps
 ok 3 - browser port agrees on structuring, smurfing, sanctions and Travel-Rule gaps
   ---
-  duration_ms: 1.639501
+  duration_ms: 1.644646
   type: 'test'
   ...
 # Subtest: HSP verifier ACCEPTs a compliant payment with KYC + sanctions attestations
 ok 4 - HSP verifier ACCEPTs a compliant payment with KYC + sanctions attestations
   ---
-  duration_ms: 62.74894
+  duration_ms: 55.644848
   type: 'test'
   ...
 # Subtest: HSP verifier returns POLICY when the payee lacks a sanctions attestation
 ok 5 - HSP verifier returns POLICY when the payee lacks a sanctions attestation
   ---
-  duration_ms: 30.567296
+  duration_ms: 18.596575
   type: 'test'
   ...
 # Subtest: HSP verifier returns PERMANENT for a receipt from an unpinned adapter and a tampered amount
 ok 6 - HSP verifier returns PERMANENT for a receipt from an unpinned adapter and a tampered amount
   ---
-  duration_ms: 34.304982
+  duration_ms: 33.959556
   type: 'test'
   ...
 # Subtest: HSP verifier (POLICY) ignores attestations from untrusted issuers
 ok 7 - HSP verifier (POLICY) ignores attestations from untrusted issuers
   ---
-  duration_ms: 20.091383
+  duration_ms: 18.43424
   type: 'test'
   ...
 # Subtest: compliance allows an ordinary below-threshold transfer
 ok 8 - compliance allows an ordinary below-threshold transfer
   ---
-  duration_ms: 13.707696
+  duration_ms: 14.334433
   type: 'test'
   ...
 # Subtest: compliance requires the Travel Rule above HK$8,000
 ok 9 - compliance requires the Travel Rule above HK$8,000
   ---
-  duration_ms: 0.548869
+  duration_ms: 0.504318
   type: 'test'
   ...
 # Subtest: compliance blocks structuring: three HK$7,900 transfers within 72h
 ok 10 - compliance blocks structuring: three HK$7,900 transfers within 72h
   ---
-  duration_ms: 0.703414
+  duration_ms: 0.77092
   type: 'test'
   ...
 # Subtest: compliance blocks smurfing: several senders paying one beneficiary
 ok 11 - compliance blocks smurfing: several senders paying one beneficiary
   ---
-  duration_ms: 0.334683
+  duration_ms: 0.263228
   type: 'test'
   ...
 # Subtest: compliance blocks a sanctions name match and holds incomplete Travel-Rule data
 ok 12 - compliance blocks a sanctions name match and holds incomplete Travel-Rule data
   ---
-  duration_ms: 0.367026
+  duration_ms: 0.429031
   type: 'test'
   ...
 # Subtest: intent heuristic reads Korean evasion phrasing
 ok 13 - intent heuristic reads Korean evasion phrasing
   ---
-  duration_ms: 0.633632
+  duration_ms: 0.562411
   type: 'test'
   ...
 # Subtest: canonical hashing is independent of key order
 ok 14 - canonical hashing is independent of key order
   ---
-  duration_ms: 0.251633
+  duration_ms: 0.332066
   type: 'test'
   ...
-1..14
-# tests 14
+# Subtest: canonical JSON matches the cart-mandate.md example
+ok 15 - canonical JSON matches the cart-mandate.md example
+  ---
+  duration_ms: 0.715797
+  type: 'test'
+  ...
+# Subtest: signature message matches the authentication.md GET example
+ok 16 - signature message matches the authentication.md GET example
+  ---
+  duration_ms: 0.464414
+  type: 'test'
+  ...
+# Subtest: X-Signature is HMAC-SHA256(app_secret, message) in hex
+ok 17 - X-Signature is HMAC-SHA256(app_secret, message) in hex
+  ---
+  duration_ms: 0.868654
+  type: 'test'
+  ...
+# Subtest: Cart Mandate has the required fields and passes the documented amount rule
+ok 18 - Cart Mandate has the required fields and passes the documented amount rule
+  ---
+  duration_ms: 0.642918
+  type: 'test'
+  ...
+# Subtest: merchant_authorization is a verifiable ES256K JWT over cart_hash
+ok 19 - merchant_authorization is a verifiable ES256K JWT over cart_hash
+  ---
+  duration_ms: 3.99674
+  type: 'test'
+  ...
+# Subtest: webhook signature: valid, tampered, stale
+ok 20 - webhook signature: valid, tampered, stale
+  ---
+  duration_ms: 0.294771
+  type: 'test'
+  ...
+# Subtest: receiving agent accepts only a finalized payment that matches its terms
+ok 21 - receiving agent accepts only a finalized payment that matches its terms
+  ---
+  duration_ms: 0.21944
+  type: 'test'
+  ...
+1..21
+# tests 21
 # suites 0
-# pass 14
+# pass 21
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 761.128891
+# duration_ms 900.079269

@@ -69,6 +69,17 @@ The QuickStart lists `testnet-explorer.hsk.xyz`, which failed to connect for oth
 The merchant docs (hashfans.io, merchant-docs-all-in-one.pdf) list testnet USDC as `0x79AEc4EeA31D50792F61D1Ca0733C18c89524C9e`. A second contract, `0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6` ("USD Coin", USDC, 6 decimals), is also live on chain 133 and gets passed around as the "HSP sandbox USDC". The docs don't say which one HSP uses or where builders can get test balances.
 **Reproduce:** call `symbol()` and `decimals()` on both addresses via https://testnet.hsk.xyz; search the merchant PDF for "faucet" (no results).
 **Suggestion:** name one canonical testnet stablecoin for HSP and link a faucet next to it.
+**Update 1 Dec:** the HashKey Merchant docs (`hashkey-merchant.github.io/docs/en/onboarding.md`) now list `0x8FE3…53c6` as hashkey-testnet USDC (EIP-3009). Corridor's gateway client uses that one. The PDF/hashfans value `0x79AE…4C9e` was not updated.
+
+### 13. Merchant docs: request body hash example disagrees with the text (verified)
+`authentication.md` says `bodyHash = hex(SHA256(canonicalJSON(requestBody)))`, but the Bash example hashes the raw `BODY` string as typed. The two differ unless the client sends canonical JSON.
+**Reproduce:** compare "Step 1 — Body hash" with the `BODY_HASH=$(printf "%s" "$BODY" | openssl dgst …)` line in the same page.
+**Suggestion:** say which bytes the server hashes. Corridor sends the canonical serialization, so both readings give the same hash.
+
+### 14. No self-serve path to the HSP gateway for hackathon teams; payer API undocumented (verified)
+Merchant onboarding needs an organisation invite from HashKey operations (`onboarding.md` step 2). Teams report that the QA MCP gateway is gated by an egress-IP allowlist. The payer side (`/api/v1/payment/pay-mandate`, shown in the README architecture diagram) has no reference page, so an *agent* payer has to go through the human checkout at `payment_url`.
+- **Impact:** an autonomous agent-to-agent payment, the core of Track 2, can't be built from the public docs alone. Corridor's gateway client (`agent/src/hsp/merchant.ts`) is complete and tested against the docs but could not be run live.
+- **Suggestion:** publish QA app credentials for registered teams on day 1, and document the Payment Mandate submission (EIP-712 domain, types, endpoint) for agent payers.
 
 ## What worked well
 - HSK Chain is plain EVM: Hardhat, viem and OpenZeppelin 5 worked unchanged.

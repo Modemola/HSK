@@ -7,7 +7,8 @@
     "test": "node --import tsx --test test/*.test.ts",
     "demo": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/demo/run.ts",
     "console": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/console/server.ts",
-    "snapshot": "tsx src/console/snapshot.ts"
+    "snapshot": "tsx src/console/snapshot.ts",
+    "hsp:merchant": "NODE_USE_ENV_PROXY=1 NODE_NO_WARNINGS=1 tsx src/hsp/merchant-check.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
