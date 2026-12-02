@@ -6,7 +6,7 @@
 - **One-liner:** AI agents that settle Korea→Hong Kong stablecoin transfers for licensed remitters, with HSP compliance proofs on HSK Chain.
 - **Description:** first two sections of README ("The problem", "What Corridor does")
 - **Repo:** https://github.com/modemola/hsk
-- **Demo video:** _link_
+- **Demo video:** https://modemola.github.io/hsk/demo/corridor-demo.mp4
 - **Proof page:** https://modemola.github.io/hsk/proof/
 - **Contracts:** testnet in `contracts/deployments/hashkeyTestnet.json` (Registry `0x3C921F61…870D`, Escrow `0x0752e0d2…03c7`, EvidenceAnchor `0x635B5333…3585`); _mainnet addresses from hashkeyMainnet.json after selection_
 
@@ -23,7 +23,7 @@
 - [ ] Proof page rebuilt from the **mainnet** run (`npm run snapshot`) and served on GitHub Pages; opens in a private window
 - [x] Testnet proof page live on GitHub Pages (https://modemola.github.io/hsk/proof/), checked in a private window on 1 Dec
 - [x] One link or command for the core feature without setup
-- [ ] Demo video ≤ 5 min, following `docs/PITCH.md`, opening a mainnet tx on Blockscout
+- [x] Demo video (2:58, burned-in captions, no audio) recorded 2 Dec from the real proof page by `scripts/record-demo.cjs`; opens a real **testnet** tx. Re-record with a mainnet tx after the mainnet run
 - [x] Reproduce commands tested on a fresh clone (30 Nov, evidence/phase4-report.md)
 
 ## Fit with the brief (hack.md)

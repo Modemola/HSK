@@ -8,7 +8,7 @@
 
 **Built for** HSK Chain Horizon Hackathon · Seoul · **Track** Agent Payments & A2A Settlement · **Team** @Modemola · **License** MIT
 
-**Live proof page:** [https://modemola.github.io/hsk/proof/](https://modemola.github.io/hsk/proof/) ([source](docs/proof/index.html)) · **Demo video:** _to be recorded_ · **Chain:** HSK Chain testnet (133) now; mainnet (177) on demo-team selection
+**Live proof page:** [https://modemola.github.io/hsk/proof/](https://modemola.github.io/hsk/proof/) ([source](docs/proof/index.html)) · **Demo video:** [2:58, captions, recorded from the live product](https://modemola.github.io/hsk/demo/corridor-demo.mp4) ([captions](docs/demo/captions.md)) · **Chain:** HSK Chain testnet (133) now; mainnet (177) on demo-team selection
 
 **Fastest way to judge this:** [open the proof page](https://modemola.github.io/hsk/proof/) and read the three-step story at the top (allowed → blocked split → refund, each linked to its testnet transaction), then press **Re-verify against HSK Chain**: your browser re-hashes the evidence pack and checks its anchor on HSK testnet. No wallet, no server. The **Try the compliance rules** panel runs the same deterministic rules on your own input, locally in the browser (not on chain). Or run `cd agent && npm install && npm run demo` (no keys needed).
 

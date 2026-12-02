@@ -1,5 +1,7 @@
 # Demo video: 3-minute cut built on the proof page
 
+**Recorded 2 Dec:** [docs/demo/corridor-demo.mp4](demo/corridor-demo.mp4) (2:58), with captions listed in [docs/demo/captions.md](demo/captions.md). It was made by `scripts/record-demo.cjs` driving the real proof page. It has no voice-over; read the captions to add one.
+
 One idea: **every decision Corridor's agents make, including refusals, can be checked by anyone on HSK Chain.**
 
 This is the short cut. `docs/PITCH.md` keeps the full 5-minute script for Demo Day. Record at 1440 × 900, 100% zoom, light theme, fresh browser profile. Burn the captions in, since many judges watch muted.
