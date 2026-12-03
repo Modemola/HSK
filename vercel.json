@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/docs/proof/index.html" },
+    { "source": "/proof", "destination": "/docs/proof/index.html" },
+    { "source": "/proof/", "destination": "/docs/proof/index.html" },
+    { "source": "/demo/:file", "destination": "/docs/demo/:file" }
+  ]
+}
